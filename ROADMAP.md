@@ -8,8 +8,8 @@
 | 2 · O padrão | Aggregates, GROUP BY, HAVING, EXTRACT, COUNT(DISTINCT) | done |
 | 3 · Siga o dinheiro | INNER/LEFT JOIN, anti-join, self join | done |
 | 4 · A rede | Subqueries, EXISTS/NOT EXISTS, CTEs, intervals | done |
-| 5 · Linha do tempo | Window functions: ROW_NUMBER, LAG, running totals | next |
-| 6 · O insider | Recursive CTEs over the money chain | planned |
+| 5 · Linha do tempo | Window functions: ROW_NUMBER, RANK, LAG, running totals, PARTITION BY | done |
+| 6 · O insider | Recursive CTEs over the money chain | next |
 | Epilogue · Fechando o cerco | UPDATE inside transactions, indexes, EXPLAIN | planned |
 
 ## Next: a data warehouse story (ETL and modelling)
