@@ -1,4 +1,4 @@
-import type { QueryOutcome, SqlRunner } from '../engine/types'
+import type { QueryOutcome, RunOptions, SqlRunner } from '../engine/types'
 import type { WorkerRequest, WorkerResponse } from './protocol'
 
 const QUERY_TIMEOUT_MS = 10_000
@@ -50,7 +50,7 @@ export class WorkerDatabase implements SqlRunner {
     return this.ready
   }
 
-  async run(sql: string): Promise<QueryOutcome> {
+  async run(sql: string, options: RunOptions = {}): Promise<QueryOutcome> {
     await this.start()
     const id = this.nextId++
     return new Promise<QueryOutcome>((resolve) => {
@@ -61,11 +61,12 @@ export class WorkerDatabase implements SqlRunner {
           error: {
             message: `A consulta passou de ${QUERY_TIMEOUT_MS / 1000}s e foi interrompida. O banco está sendo recarregado.`,
           },
+          log: [],
         })
         this.restart()
       }, QUERY_TIMEOUT_MS)
       this.pending.set(id, { resolve, timer })
-      this.send({ type: 'run', id, sql })
+      this.send({ type: 'run', id, sql, verify: options.verify })
     })
   }
 
@@ -74,7 +75,7 @@ export class WorkerDatabase implements SqlRunner {
     this.worker?.terminate()
     for (const [, pending] of this.pending) {
       clearTimeout(pending.timer)
-      pending.resolve({ ok: false, error: { message: 'O banco foi reiniciado. Rode a consulta de novo.' } })
+      pending.resolve({ ok: false, error: { message: 'O banco foi reiniciado. Rode a consulta de novo.' }, log: [] })
     }
     this.pending.clear()
     this.worker = null

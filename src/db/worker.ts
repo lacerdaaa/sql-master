@@ -33,9 +33,9 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
 
   queue = queue.then(async () => {
     if (!runner) {
-      post({ type: 'result', id: message.id, outcome: { ok: false, error: { message: 'O banco ainda está carregando.' } } })
+      post({ type: 'result', id: message.id, outcome: { ok: false, error: { message: 'O banco ainda está carregando.' }, log: [] } })
       return
     }
-    post({ type: 'result', id: message.id, outcome: await runner.run(message.sql) })
+    post({ type: 'result', id: message.id, outcome: await runner.run(message.sql, { verify: message.verify }) })
   })
 }
