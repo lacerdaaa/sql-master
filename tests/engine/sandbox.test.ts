@@ -119,6 +119,13 @@ describe('SandboxedRunner', () => {
     expect(gone.ok).toBe(false)
   })
 
+  it('refuses a setup that controls transactions, which would escape the sandbox', async () => {
+    const out = await runner.run('select 1', { setup: 'begin; delete from t; commit' })
+    expect(out.ok).toBe(false)
+    const after = await runner.run('select count(*) from t')
+    expect(after.ok && after.result.rows[0]).toEqual(['2'])
+  })
+
   it('reports a failing setup as such', async () => {
     const out = await runner.run('select 1', { setup: 'selec 1' })
     expect(out.ok).toBe(false)

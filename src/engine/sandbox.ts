@@ -75,6 +75,14 @@ export class SandboxedRunner implements SqlRunner {
       return { ok: false, error: { message: 'A consulta está vazia.' }, log: [] }
     }
 
+    if (options.setup && splitStatements(options.setup).some((st) => classifyStatement(st) !== 'other')) {
+      return {
+        ok: false,
+        error: { message: 'A preparação da missão não pode controlar transações (BEGIN, COMMIT, ROLLBACK).' },
+        log: [],
+      }
+    }
+
     const forbidden = findForbiddenStatement(sql)
     if (forbidden) {
       return {
