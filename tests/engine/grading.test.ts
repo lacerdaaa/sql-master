@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { expectedOf, grade, isScriptMission } from '../../src/engine/grading'
+import { expectedOf, grade, isScriptMission, runOptionsFor } from '../../src/engine/grading'
 import { SandboxedRunner } from '../../src/engine/sandbox'
 import type { Mission, QueryRun } from '../../src/engine/types'
 
@@ -65,6 +65,28 @@ describe('grade', () => {
 
     const rolledBack = await run("begin; update accounts set status = 'blocked' where id = 2; rollback", m.verify)
     expect(grade(m, expected, rolledBack).correct).toBe(false)
+  })
+
+  it('grades idempotent missions on the state after running the attempt twice', async () => {
+    const m = mission({
+      setup: 'create table balances (account_id int primary key, total numeric)',
+      solution: 'insert into balances select id, balance from accounts on conflict (account_id) do update set total = excluded.total',
+      verify: 'select account_id, total from balances',
+      idempotent: true,
+    })
+    const reference = await runner.run(m.solution, runOptionsFor(m, 'reference'))
+    if (!reference.ok) throw new Error(reference.error.message)
+    const expected = expectedOf(m, reference)
+
+    const plain = await runner.run('insert into balances select id, balance from accounts', runOptionsFor(m, 'attempt'))
+    expect(plain.ok).toBe(false)
+
+    const upsert = await runner.run(
+      'insert into balances select id, balance from accounts on conflict (account_id) do nothing',
+      runOptionsFor(m, 'attempt'),
+    )
+    if (!upsert.ok) throw new Error(upsert.error.message)
+    expect(grade(m, expected, upsert).correct).toBe(true)
   })
 
   it('grades plan missions with a pattern on the verification output', async () => {

@@ -1,8 +1,20 @@
 import { checkResult, type Verdict } from './checker'
-import type { Mission, QueryResult, QueryRun } from './types'
+import type { Mission, QueryResult, QueryRun, RunOptions } from './types'
 
 export function isScriptMission(mission: Mission): boolean {
   return mission.verify !== undefined
+}
+
+/**
+ * How to run SQL for a mission. The reference solution runs once; the player's
+ * attempt runs twice when the mission requires an idempotent script.
+ */
+export function runOptionsFor(mission: Mission, purpose: 'reference' | 'attempt'): RunOptions {
+  return {
+    setup: mission.setup,
+    verify: mission.verify,
+    runTwice: purpose === 'attempt' && mission.idempotent === true,
+  }
 }
 
 /** Flattens a result into text, one row per line, for pattern checks such as EXPLAIN plans. */
