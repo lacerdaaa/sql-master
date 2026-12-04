@@ -16,15 +16,18 @@ export function renderRow(values: SqlValue[]): string {
 
 function renderLog(log: StatementLog[]): string {
   if (log.length <= 1) return ''
-  const items = log.map((l) => `${l.command}${l.rows !== undefined && !['SELECT', 'BEGIN', 'COMMIT', 'ROLLBACK'].includes(l.command) ? ` ${l.rows}` : ''}`)
+  const withRows = ['INSERT', 'UPDATE', 'DELETE', 'MERGE']
+  const items = log.map((l) => `${l.command}${l.rows !== undefined && withRows.includes(l.command) ? ` ${l.rows}` : ''}`)
   return `<div class="results-log">${esc(items.join(' · '))}</div>`
 }
 
 export function renderResults(result: QueryResult, log: StatementLog[] = []): string {
   if (result.columns.length === 0) {
-    return `<div class="results">${renderLog(log)}<div class="empty">Comando ${esc(result.command)} executado${
-      log.length > 0 && log[log.length - 1]!.rows ? `, ${log[log.length - 1]!.rows} linha(s) afetada(s)` : ''
-    }. Tudo é desfeito ao final, então pode testar à vontade.</div></div>`
+    const what =
+      log.length > 1
+        ? `Script executado: ${log.length} comandos`
+        : `Comando ${esc(result.command)} executado${log[0]?.rows ? `, ${log[0].rows} linha(s) afetada(s)` : ''}`
+    return `<div class="results">${renderLog(log)}<div class="empty">${what}. Tudo é desfeito ao final, então pode testar à vontade.</div></div>`
   }
   const numeric = result.columns.map((c) => NUMERIC_TYPES.has(c.dataTypeId))
   const shown = result.rows.slice(0, MAX_ROWS)
