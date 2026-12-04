@@ -136,8 +136,12 @@ export class App {
           <ol class="missions">${items}</ol>`
       })
       .join('')
-    byId('rail').innerHTML = `${chapters}
-      <div class="next-chapter"><b>Capítulo 2 · O padrão</b><br />GROUP BY, HAVING e agregações. Em breve.</div>`
+    const upcoming = this.story.upcoming
+    byId('rail').innerHTML = `${chapters}${
+      upcoming
+        ? `<div class="next-chapter"><b>Capítulo ${upcoming.number} · ${esc(upcoming.title)}</b><br />${esc(upcoming.concepts)}. Em breve.</div>`
+        : ''
+    }`
   }
 
   private briefingHtml(lines: BriefingLine[]): string {
@@ -446,15 +450,34 @@ export class App {
   private showEpilogue(chapterId: string): void {
     const chapter = this.story.chapters.find((c) => c.id === chapterId)!
     const stars = chapter.missions.reduce((sum, m) => sum + missionProgress(this.progress, m.id).stars, 0)
+    const next = this.story.chapters[this.story.chapters.indexOf(chapter) + 1]
+    const upcoming = this.story.upcoming
     this.openModal(
       `<div class="modal-top"><small>Fim do capítulo ${chapter.number}</small><h2>${esc(chapter.title)}</h2></div>
        <div class="modal-body">
          <div class="intro-lines briefing">${this.briefingHtml(chapter.epilogue)}</div>
          <div class="reward-row"><span class="reward">${stars} de ${chapter.missions.length * 3} estrelas</span><span class="reward rank">${esc(rankFor(this.progress.xp).title)}</span></div>
-         <p>O capítulo 2 (GROUP BY, HAVING e agregações) está sendo escrito. Até lá, refaça missões para buscar 3 estrelas.</p>
-         <div class="modal-actions"><button class="btn primary" type="button" data-close>Fechar</button></div>
+         ${
+           next
+             ? `<p>Próximo: capítulo ${next.number}, ${esc(next.title)}. ${esc(next.synopsis)}</p>`
+             : upcoming
+               ? `<p>O capítulo ${upcoming.number} (${esc(upcoming.concepts)}) está sendo escrito. Até lá, refaça missões para buscar 3 estrelas.</p>`
+               : '<p>Fim da história, por enquanto.</p>'
+         }
+         <div class="modal-actions">
+           <button class="btn${next ? '' : ' primary'}" type="button" data-close>Fechar</button>
+           ${next ? `<button class="btn primary" type="button" data-next-chapter>Começar o capítulo ${next.number}</button>` : ''}
+         </div>
        </div>`,
-      (root) => root.querySelector('[data-close]')?.addEventListener('click', () => this.closeOverlay()),
+      (root) => {
+        root.querySelector('[data-close]')?.addEventListener('click', () => this.closeOverlay())
+        root.querySelector('[data-next-chapter]')?.addEventListener('click', () => {
+          this.closeOverlay()
+          if (next) this.selectMission(next.missions[0]!.id)
+          window.scrollTo({ top: 0 })
+          this.editor.focus()
+        })
+      },
     )
   }
 
