@@ -62,30 +62,39 @@ export const FACT_PAYMENT = `CREATE TABLE fact_payment (
 
 export const MODEL_SQL = [DIM_PRODUCER, DIM_CONTRACT, DIM_DATE, FACT_DELIVERY, FACT_PAYMENT].join('\n\n')
 
-/** First load of the model from staging; chapter 4 teaches each step. */
-export const LOAD_SQL = `${FILL_DIM_DATE}
-
-INSERT INTO dim_producer (document, document_type, name, city, state)
+export const LOAD_DIM_PRODUCER = `INSERT INTO dim_producer (document, document_type, name, city, state)
 SELECT DISTINCT ON (document) document, document_type, name, city, state
 FROM stg_producers
-ORDER BY document, registered_at;
+ORDER BY document, registered_at;`
 
-INSERT INTO dim_contract (contract_number, producer_sk, commodity, volume_tons, price_per_bag, signed_at, status)
+export const LOAD_DIM_CONTRACT = `INSERT INTO dim_contract (contract_number, producer_sk, commodity, volume_tons, price_per_bag, signed_at, status)
 SELECT c.contract_number, p.producer_sk, c.commodity, c.volume_tons, c.price_per_bag, c.signed_at, c.status
 FROM stg_contracts c
 JOIN stg_producers sp ON sp.producer_code = c.producer_code
-JOIN dim_producer p ON p.document = sp.document;
+JOIN dim_producer p ON p.document = sp.document;`
 
-INSERT INTO fact_delivery (ticket_id, contract_sk, date_sk, net_kg, moisture_pct, weighed_at)
+export const LOAD_FACT_DELIVERY = `INSERT INTO fact_delivery (ticket_id, contract_sk, date_sk, net_kg, moisture_pct, weighed_at)
 SELECT DISTINCT ON (t.ticket_id) t.ticket_id, c.contract_sk, to_char(t.weighed_at, 'YYYYMMDD')::integer, t.net_kg, t.moisture_pct, t.weighed_at
 FROM stg_scale_tickets t
 JOIN dim_contract c ON c.contract_number = t.contract_number
-ORDER BY t.ticket_id;
+ORDER BY t.ticket_id, t.loaded_at DESC;`
 
-INSERT INTO fact_payment (payment_id, contract_sk, date_sk, amount)
+export const LOAD_FACT_PAYMENT = `INSERT INTO fact_payment (payment_id, contract_sk, date_sk, amount)
 SELECT p.payment_id, c.contract_sk, to_char(p.paid_at, 'YYYYMMDD')::integer, p.amount
 FROM stg_payments p
 JOIN dim_contract c ON c.contract_number = p.contract_number;`
+
+/** First load of the model from staging; chapter 4 teaches each step. */
+export const LOAD_SQL = [FILL_DIM_DATE, LOAD_DIM_PRODUCER, LOAD_DIM_CONTRACT, LOAD_FACT_DELIVERY, LOAD_FACT_PAYMENT].join('\n\n')
+
+/** The same load, safe to run again: rows already loaded are skipped. */
+export const IDEMPOTENT_LOAD_SQL = [
+  FILL_DIM_DATE.replace(/;$/, '\nON CONFLICT (date_sk) DO NOTHING;'),
+  LOAD_DIM_PRODUCER.replace(/;$/, '\nON CONFLICT (document) DO NOTHING;'),
+  LOAD_DIM_CONTRACT.replace(/;$/, '\nON CONFLICT (contract_number) DO NOTHING;'),
+  LOAD_FACT_DELIVERY.replace(/;$/, '\nON CONFLICT (ticket_id) DO NOTHING;'),
+  LOAD_FACT_PAYMENT.replace(/;$/, '\nON CONFLICT (payment_id) DO NOTHING;'),
+].join('\n\n')
 
 export const STAGING_DOCS: TableDoc[] = [
   {
