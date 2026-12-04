@@ -23,7 +23,7 @@ const theme = EditorView.theme({
   },
   '.cm-cursor': { borderLeftColor: 'var(--violet)' },
   '.cm-tooltip': { backgroundColor: 'var(--panel)', border: '1px solid var(--line)', color: 'var(--ink)' },
-  '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: 'var(--violet)', color: '#fff' },
+  '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: 'var(--violet)', color: 'var(--on-accent)' },
   '.cm-placeholder': { color: 'var(--muted)' },
 })
 
