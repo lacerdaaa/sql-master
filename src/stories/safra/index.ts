@@ -5,6 +5,7 @@ import { CHAPTER_3 } from './chapter-3'
 import { CHAPTER_4 } from './chapter-4'
 import { CHAPTER_5 } from './chapter-5'
 import { CHAPTER_6 } from './chapter-6'
+import { CHAPTER_7 } from './chapter-7'
 import { CHARACTERS, RANKS } from './characters'
 import { SCHEMA_DOCS } from './schema'
 import { generateSafra } from './seed'
@@ -17,7 +18,7 @@ export const SAFRA: Story = {
   characters: CHARACTERS,
   schema: SCHEMA_DOCS,
   ranks: RANKS,
-  chapters: [CHAPTER_1, CHAPTER_2, CHAPTER_3, CHAPTER_4, CHAPTER_5, CHAPTER_6],
-  upcoming: { number: 7, title: 'Fechamento', concepts: 'Conciliação, qualidade de dados, views e views materializadas' },
+  chapters: [CHAPTER_1, CHAPTER_2, CHAPTER_3, CHAPTER_4, CHAPTER_5, CHAPTER_6, CHAPTER_7],
+  ending: 'Fim da Safra de Dados. Refaça missões para buscar 3 estrelas, ou volte ao Caso Jacarandá pelo botão Histórias.',
   seedSql: () => generateSafra().sql,
 }
