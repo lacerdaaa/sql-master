@@ -24,7 +24,7 @@ import { createEditor, insertAtCursor, setEditorText } from './editor'
 import { icons, starRow } from './icons'
 import { renderResults, renderRow } from './results'
 
-type Drawer = 'schema' | 'notebook' | 'achievements'
+type Drawer = 'stories' | 'schema' | 'notebook' | 'achievements'
 
 export class App {
   private progress: Progress
@@ -38,6 +38,7 @@ export class App {
 
   constructor(
     private readonly story: Story,
+    private readonly stories: Story[],
     private readonly db: SqlRunner,
     private readonly store: ProgressStore,
   ) {
@@ -101,12 +102,14 @@ export class App {
 
   private renderHeader(): void {
     const xp = this.progress.xp
-    const rank = rankFor(xp)
-    const next = nextRank(xp)
+    const ranks = this.story.ranks
+    const rank = rankFor(xp, ranks)
+    const next = nextRank(xp, ranks)
     byId('rank').innerHTML = `
       <div class="rank-line"><b>${esc(rank.title)}</b><span>${formatXp(xp)} XP</span></div>
-      <div class="xpbar" role="progressbar" aria-label="Progresso até o próximo cargo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(rankProgress(xp) * 100)}"><i style="width:${(rankProgress(xp) * 100).toFixed(1)}%"></i></div>
+      <div class="xpbar" role="progressbar" aria-label="Progresso até o próximo cargo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(rankProgress(xp, ranks) * 100)}"><i style="width:${(rankProgress(xp, ranks) * 100).toFixed(1)}%"></i></div>
       <div class="rank-line"><small>${next ? `Próximo: ${esc(next.title)}` : 'Cargo máximo'}</small><small>${next ? `faltam ${formatXp(next.minXp - xp)}` : ''}</small></div>`
+    byId('tool-stories').innerHTML = `${icons.folder} Histórias`
     byId('tool-schema').innerHTML = `${icons.table} Tabelas`
     byId('tool-notebook').innerHTML = `${icons.notebook} Caderno <span class="count">${this.progress.clues.length}</span>`
     byId('tool-achievements').innerHTML = `${icons.medal} Conquistas <span class="count">${Object.keys(this.progress.achievements).length}/${ACHIEVEMENTS.length}</span>`
@@ -475,7 +478,7 @@ export class App {
       `<div class="modal-top"><small>Fim do capítulo ${chapter.number}</small><h2>${esc(chapter.title)}</h2></div>
        <div class="modal-body">
          <div class="intro-lines briefing">${this.briefingHtml(chapter.epilogue)}</div>
-         <div class="reward-row"><span class="reward">${stars} de ${chapter.missions.length * 3} estrelas</span><span class="reward rank">${esc(rankFor(this.progress.xp).title)}</span></div>
+         <div class="reward-row"><span class="reward">${stars} de ${chapter.missions.length * 3} estrelas</span><span class="reward rank">${esc(rankFor(this.progress.xp, this.story.ranks).title)}</span></div>
          ${
            next
              ? `<p>Próximo: capítulo ${next.number}, ${esc(next.title)}. ${esc(next.synopsis)}</p>`
@@ -501,8 +504,20 @@ export class App {
   }
 
   private openDrawer(kind: Drawer): void {
-    const titles: Record<Drawer, string> = { schema: 'Tabelas', notebook: 'Caderno de investigação', achievements: 'Conquistas' }
-    const body = kind === 'schema' ? this.schemaHtml() : kind === 'notebook' ? this.notebookHtml() : this.achievementsHtml()
+    const titles: Record<Drawer, string> = {
+      stories: 'Histórias',
+      schema: 'Tabelas',
+      notebook: 'Caderno',
+      achievements: 'Conquistas',
+    }
+    const body =
+      kind === 'stories'
+        ? this.storiesHtml()
+        : kind === 'schema'
+          ? this.schemaHtml()
+          : kind === 'notebook'
+            ? this.notebookHtml()
+            : this.achievementsHtml()
     byId('overlay').innerHTML = `<div class="scrim" data-close></div>
       <aside class="drawer" role="dialog" aria-modal="true" aria-label="${esc(titles[kind])}">
         <div class="drawer-head"><h2>${esc(titles[kind])}</h2><button class="close" type="button" data-close aria-label="Fechar">×</button></div>
@@ -511,6 +526,10 @@ export class App {
     const overlay = byId('overlay')
     overlay.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', () => this.closeOverlay()))
     overlay.querySelector<HTMLElement>('.close')?.focus()
+    overlay.querySelector('.story-card.current')?.addEventListener('click', (e) => {
+      e.preventDefault()
+      this.closeOverlay()
+    })
     overlay.querySelectorAll<HTMLButtonElement>('[data-insert]').forEach((b) =>
       b.addEventListener('click', () => {
         insertAtCursor(this.editor, b.dataset.insert!)
@@ -532,6 +551,23 @@ export class App {
     const keep = this.confirmingReset
     this.openDrawer(kind)
     this.confirmingReset = keep
+  }
+
+  private storiesHtml(): string {
+    return this.stories
+      .map((story) => {
+        const progress = story.id === this.story.id ? this.progress : this.store.load(story.id)
+        const missions = story.chapters.flatMap((c) => c.missions)
+        const solved = missions.filter((m) => missionProgress(progress, m.id).solved).length
+        const current = story.id === this.story.id
+        return `<a class="story-card${current ? ' current' : ''}" href="#${esc(story.id)}" ${current ? 'aria-current="true"' : ''}>
+          <small>${current ? 'Jogando agora' : `${story.chapters.length} capítulo${story.chapters.length === 1 ? '' : 's'}`}</small>
+          <h3>${esc(story.title)}</h3>
+          <p>${esc(story.tagline)}</p>
+          <span class="story-progress">${solved}/${missions.length} missões · ${formatXp(progress.xp)} XP</span>
+        </a>`
+      })
+      .join('')
   }
 
   private schemaHtml(): string {
