@@ -2,7 +2,7 @@ import { closeCompletion } from '@codemirror/autocomplete'
 import type { EditorView } from '@codemirror/view'
 import { ACHIEVEMENTS } from '../engine/achievements'
 import { explainError } from '../engine/error-hints'
-import { expectedOf, grade, isScriptMission } from '../engine/grading'
+import { expectedOf, grade, isScriptMission, runOptionsFor } from '../engine/grading'
 import {
   currentMissionId,
   findMission,
@@ -179,7 +179,9 @@ export class App {
       <div class="briefing">${this.briefingHtml(m.briefing)}</div>
       <div class="task"><small>Sua tarefa</small><p>${esc(m.task)}</p>${
         isScriptMission(m)
-          ? '<p class="task-note">Missão de script: a correção confere como o banco ficou depois dos seus comandos. BEGIN, COMMIT e ROLLBACK funcionam normalmente, e tudo é desfeito ao final.</p>'
+          ? `<p class="task-note">Missão de script: a correção confere como o banco ficou depois dos seus comandos. BEGIN, COMMIT e ROLLBACK funcionam normalmente, e tudo é desfeito ao final.${
+              m.idempotent ? ' Ao enviar, seu script roda duas vezes seguidas: o resultado precisa ser o mesmo.' : ''
+            }</p>`
           : ''
       }</div>
       <details class="lesson" ${firstVisit ? 'open' : ''}>
@@ -267,7 +269,7 @@ export class App {
     return this.editor.state.doc.toString()
   }
 
-  private async execute(sql: string): Promise<QueryOutcome | null> {
+  private async execute(sql: string, purpose: 'run' | 'submit' = 'run'): Promise<QueryOutcome | null> {
     if (this.busy) return null
     closeCompletion(this.editor)
     if (!sql.trim()) {
@@ -278,7 +280,7 @@ export class App {
     this.renderActions()
     if (!this.dbReady) this.showFeedback('info', 'Aguarde', ['O Postgres ainda está carregando. A consulta roda assim que ele ficar pronto.'])
     try {
-      const outcome = await this.db.run(sql, { verify: this.mission.verify })
+      const outcome = await this.db.run(sql, runOptionsFor(this.mission, purpose === 'submit' ? 'attempt' : 'reference'))
       const update = recordQuery(this.progress, outcome.ok)
       this.commit(update.progress)
       this.announce(update.events)
@@ -310,7 +312,7 @@ export class App {
   private async expectedFor(mission: Mission): Promise<QueryResult | null> {
     const cached = this.expected.get(mission.id)
     if (cached) return cached
-    const out = await this.db.run(mission.solution, { verify: mission.verify })
+    const out = await this.db.run(mission.solution, runOptionsFor(mission, 'reference'))
     if (!out.ok) return null
     const expected = expectedOf(mission, out)
     if (!expected) return null
@@ -321,7 +323,7 @@ export class App {
   private async submit(): Promise<void> {
     const mission = this.mission
     const sql = this.sql()
-    const outcome = await this.execute(sql)
+    const outcome = await this.execute(sql, 'submit')
     if (!outcome || !outcome.ok) return
 
     const patternOnly = isScriptMission(mission) && mission.check.verifyPattern !== undefined
