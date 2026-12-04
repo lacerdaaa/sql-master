@@ -111,7 +111,7 @@ export function recordCorrectAnswer(
   }
 
   const xpEarned = xpFor(mission.xp, before.hintsUsed)
-  const rankBefore = rankFor(progress.xp)
+  const rankBefore = rankFor(progress.xp, story.ranks)
   let next: Progress = withMission(progress, missionId, {
     solved: true,
     stars: starsFor(before.hintsUsed),
@@ -130,7 +130,7 @@ export function recordCorrectAnswer(
   }
 
   const events: GameEvent[] = [{ type: 'xp', amount: xpEarned }, { type: 'clue', missionId }]
-  const rankAfter = rankFor(next.xp)
+  const rankAfter = rankFor(next.xp, story.ranks)
   if (rankAfter.id !== rankBefore.id) events.push({ type: 'rank-up', rank: rankAfter })
   if (chapter.missions.every((m) => missionProgress(next, m.id).solved)) {
     events.push({ type: 'chapter-complete', chapterId: chapter.id })

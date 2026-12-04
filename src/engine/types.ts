@@ -1,3 +1,5 @@
+import type { Rank } from './ranks'
+
 /** A value as returned by the database, after text parsers are applied. */
 export type SqlValue = string | number | boolean | null | Record<string, unknown> | unknown[]
 
@@ -151,6 +153,8 @@ export interface Story {
   schema: TableDoc[]
   chapters: Chapter[]
   upcoming?: UpcomingChapter
+  /** Career ladder for this story; defaults to the fraud-team ranks. */
+  ranks?: Rank[]
   /** Shown after the last chapter's epilogue when nothing is announced. */
   ending?: string
   /** SQL that creates and fills the story database. */

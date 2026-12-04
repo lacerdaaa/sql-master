@@ -65,6 +65,20 @@ describe('ranks', () => {
   })
 })
 
+describe('story ranks', () => {
+  it('uses the story ladder when it has one', () => {
+    const ladder = [
+      { id: 'a', title: 'Trainee', minXp: 0 },
+      { id: 'b', title: 'Engenheiro', minXp: 100 },
+    ]
+    expect(rankFor(150, ladder).title).toBe('Engenheiro')
+    expect(nextRank(0, ladder)?.title).toBe('Engenheiro')
+    const custom = { ...story, ranks: ladder }
+    const { events } = recordCorrectAnswer(emptyProgress('test'), custom, 'm1', 'x', noon)
+    expect(events).toContainEqual({ type: 'rank-up', rank: ladder[1] })
+  })
+})
+
 describe('mission unlocking', () => {
   it('unlocks missions one after the other', () => {
     let p = emptyProgress('test')
