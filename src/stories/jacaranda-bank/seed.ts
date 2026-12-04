@@ -155,6 +155,7 @@ export interface GeneratedWorld {
     fraudTransactionIds: number[]
     muleAccountIds: number[]
     victimAccountIds: number[]
+    intermediateAccountIds: number[]
     finalAccountId: number
   }
 }
@@ -495,6 +496,7 @@ export function generateWorld(seed = SEED): GeneratedWorld {
       fraudTransactionIds: sortedTxs.flatMap((t, i) => (t.fraud ? [i + 1] : [])),
       muleAccountIds: muleAccounts.map((a) => accountId.get(a.key)!).sort((a, b) => a - b),
       victimAccountIds: victims.map((a) => accountId.get(a.key)!).sort((a, b) => a - b),
+      intermediateAccountIds: intermediateAccounts.map((a) => accountId.get(a.key)!).sort((a, b) => a - b),
       finalAccountId: accountId.get(finalAccount.key)!,
     },
   }
