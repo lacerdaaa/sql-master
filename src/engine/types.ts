@@ -40,6 +40,10 @@ export interface QueryRun {
 export type QueryOutcome = ({ ok: true } & QueryRun) | { ok: false; error: QueryError; log: StatementLog[] }
 
 export interface RunOptions {
+  /** SQL run before the player's script, to build the state a mission starts from. */
+  setup?: string
+  /** Run the player's script twice in a row, to check that it is idempotent. */
+  runTwice?: boolean
   /** Query that inspects the database state after the script ran. */
   verify?: string
 }
@@ -100,6 +104,10 @@ export interface Mission {
    * transaction. Grading compares its result instead of the script's output.
    */
   verify?: string
+  /** SQL run before the player's script (and before the solution), e.g. tables from earlier chapters. */
+  setup?: string
+  /** Script missions: grade the state after running the player's script twice. */
+  idempotent?: boolean
   boss?: boolean
   starterSql?: string
 }

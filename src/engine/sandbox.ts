@@ -27,8 +27,15 @@ class StatementError extends Error {
     readonly cause: unknown,
     readonly index: number,
     readonly total: number,
+    readonly pass: number,
   ) {
     super('statement failed')
+  }
+}
+
+class SetupError extends Error {
+  constructor(readonly cause: unknown) {
+    super('setup failed')
   }
 }
 
@@ -86,53 +93,66 @@ export class SandboxedRunner implements SqlRunner {
 
     await this.db.exec('BEGIN')
     try {
-      for (const [index, statement] of statements.entries()) {
-        const kind = classifyStatement(statement)
-        if (kind === 'begin') {
-          if (inUserTx) notices.push('Já havia uma transação aberta; o BEGIN extra foi ignorado.')
-          else await exec(`SAVEPOINT ${USER_TX}`)
-          inUserTx = true
-          log.push({ command: 'BEGIN' })
-          continue
-        }
-        if (kind === 'commit') {
-          if (inUserTx) await exec(`RELEASE SAVEPOINT ${USER_TX}`)
-          else notices.push('COMMIT sem transação aberta: nada a confirmar.')
-          inUserTx = false
-          log.push({ command: 'COMMIT' })
-          continue
-        }
-        if (kind === 'rollback') {
-          if (inUserTx) await exec(`ROLLBACK TO SAVEPOINT ${USER_TX}; RELEASE SAVEPOINT ${USER_TX}`)
-          else notices.push('ROLLBACK sem transação aberta: nada a desfazer.')
-          inUserTx = false
-          log.push({ command: 'ROLLBACK' })
-          continue
-        }
-
-        const stepStarted = performance.now()
-        let results: Results[]
+      if (options.setup) {
         try {
-          if (inUserTx) {
-            results = await exec(statement)
-          } else {
-            await exec(`SAVEPOINT ${STATEMENT}`)
-            results = await exec(statement)
-            await exec(`RELEASE SAVEPOINT ${STATEMENT}`)
-          }
+          await exec(options.setup)
         } catch (err) {
-          throw new StatementError(err, index, statements.length)
+          throw new SetupError(err)
         }
-        const last = results[results.length - 1]
-        if (!last) continue
-        const result = toQueryResult(last, performance.now() - stepStarted)
-        log.push({ command: result.command, rows: last.affectedRows ?? result.rows.length })
-        if (result.columns.length > 0 || !shown || shown.columns.length === 0) shown = result
       }
 
-      if (inUserTx) {
-        await exec(`ROLLBACK TO SAVEPOINT ${USER_TX}`)
-        notices.push('A transação ficou aberta sem COMMIT e foi descartada, como acontece quando a sessão fecha.')
+      const passes = options.runTwice ? 2 : 1
+      for (let pass = 1; pass <= passes; pass++) {
+        for (const [index, statement] of statements.entries()) {
+          const kind = classifyStatement(statement)
+          if (kind === 'begin') {
+            if (inUserTx) notices.push('Já havia uma transação aberta; o BEGIN extra foi ignorado.')
+            else await exec(`SAVEPOINT ${USER_TX}`)
+            inUserTx = true
+            log.push({ command: 'BEGIN' })
+            continue
+          }
+          if (kind === 'commit') {
+            if (inUserTx) await exec(`RELEASE SAVEPOINT ${USER_TX}`)
+            else notices.push('COMMIT sem transação aberta: nada a confirmar.')
+            inUserTx = false
+            log.push({ command: 'COMMIT' })
+            continue
+          }
+          if (kind === 'rollback') {
+            if (inUserTx) await exec(`ROLLBACK TO SAVEPOINT ${USER_TX}; RELEASE SAVEPOINT ${USER_TX}`)
+            else notices.push('ROLLBACK sem transação aberta: nada a desfazer.')
+            inUserTx = false
+            log.push({ command: 'ROLLBACK' })
+            continue
+          }
+
+          const stepStarted = performance.now()
+          let results: Results[]
+          try {
+            if (inUserTx) {
+              results = await exec(statement)
+            } else {
+              await exec(`SAVEPOINT ${STATEMENT}`)
+              results = await exec(statement)
+              await exec(`RELEASE SAVEPOINT ${STATEMENT}`)
+            }
+          } catch (err) {
+            throw new StatementError(err, index, statements.length, pass)
+          }
+          const last = results[results.length - 1]
+          if (!last) continue
+          const result = toQueryResult(last, performance.now() - stepStarted)
+          log.push({ command: result.command, rows: last.affectedRows ?? result.rows.length })
+          if (pass === passes && (result.columns.length > 0 || !shown || shown.columns.length === 0)) shown = result
+        }
+
+        if (inUserTx) {
+          await exec(`ROLLBACK TO SAVEPOINT ${USER_TX}`)
+          inUserTx = false
+          notices.push('A transação ficou aberta sem COMMIT e foi descartada, como acontece quando a sessão fecha.')
+        }
+        if (pass < passes) log.push({ command: '— 2ª execução —' })
       }
 
       let verify: QueryResult | undefined
@@ -153,9 +173,15 @@ export class SandboxedRunner implements SqlRunner {
       const result = shown ?? { columns: [], rows: [], command: 'EMPTY', durationMs: 0 }
       return { ok: true, result: { ...result, durationMs: performance.now() - started }, log, notices, verify }
     } catch (err) {
+      if (err instanceof SetupError) {
+        const error = toQueryError(err.cause)
+        error.message = `A preparação da missão falhou: ${error.message}`
+        return { ok: false, error, log }
+      }
       if (err instanceof StatementError) {
         const error = toQueryError(err.cause)
         if (err.total > 1) error.message = `Comando ${err.index + 1} de ${err.total}: ${error.message}`
+        if (err.pass > 1) error.message = `Na segunda execução do script. ${error.message} Um script de carga precisa poder rodar de novo sem quebrar.`
         if (inUserTx) error.message += ' A transação aberta foi desfeita.'
         return { ok: false, error, log }
       }

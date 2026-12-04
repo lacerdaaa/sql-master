@@ -105,6 +105,37 @@ describe('SandboxedRunner', () => {
     expect(out.ok && out.notices.join(' ')).toMatch(/missing_table/)
   })
 
+  it('runs the mission setup before the script', async () => {
+    const out = await runner.run('select count(*) from staged', {
+      setup: 'create table staged as select * from t where id = 1',
+    })
+    expect(out.ok && out.result.rows[0]).toEqual(['1'])
+    const gone = await runner.run('select 1 from staged')
+    expect(gone.ok).toBe(false)
+  })
+
+  it('reports a failing setup as such', async () => {
+    const out = await runner.run('select 1', { setup: 'selec 1' })
+    expect(out.ok).toBe(false)
+    expect(!out.ok && out.error.message).toMatch(/preparação da missão/)
+  })
+
+  it('runs the script twice when asked, and explains a failure on the second pass', async () => {
+    const twice = await runner.run('insert into t values (9, 1, now())', {
+      runTwice: true,
+      verify: 'select count(*) from t',
+    })
+    expect(twice.ok).toBe(false)
+    expect(!twice.ok && twice.error.message).toMatch(/segunda execução/)
+
+    const idempotent = await runner.run('insert into t values (9, 1, now()) on conflict (id) do nothing', {
+      runTwice: true,
+      verify: 'select count(*) from t',
+    })
+    expect(idempotent.ok && idempotent.verify?.rows[0]).toEqual(['3'])
+    expect(idempotent.ok && idempotent.log.map((l) => l.command)).toEqual(['INSERT', '— 2ª execução —', 'INSERT'])
+  })
+
   it('stops at the failing statement and says which one it was', async () => {
     const out = await runner.run('delete from t where id = 1; selec 1; delete from t')
     expect(out.ok).toBe(false)
