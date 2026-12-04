@@ -12,7 +12,7 @@ uncover a fraud scheme one query at a time. Every query runs on a real PostgreSQ
 |---|---|---|
 | 1 · Primeiro dia | SELECT, WHERE, ORDER BY, LIMIT, BETWEEN, IN, LIKE/ILIKE, NULL, DISTINCT | ✅ playable |
 | 2 · O padrão | Aggregates, GROUP BY, HAVING, EXTRACT, COUNT(DISTINCT) | ✅ playable |
-| 3 · Siga o dinheiro | JOINs | planned |
+| 3 · Siga o dinheiro | INNER/LEFT JOIN, anti-join, self join | ✅ playable |
 | 4 · A rede | Subqueries, EXISTS, CTEs | planned |
 | 5 · Linha do tempo | Window functions | planned |
 | 6 · O insider | Recursive CTEs | planned |
