@@ -108,6 +108,10 @@ export interface Mission {
   verify?: string
   /** SQL run before the player's script (and before the solution), e.g. tables from earlier chapters. */
   setup?: string
+  /** Tables that exist in this mission besides the story schema (usually created by the setup). */
+  tables?: TableDoc[]
+  /** A model to show as a diagram in the briefing, such as the tables the player must create. */
+  diagram?: TableDoc[]
   /** Script missions: grade the state after running the player's script twice. */
   idempotent?: boolean
   boss?: boolean
@@ -134,6 +138,9 @@ export interface ColumnDoc {
   name: string
   type: string
   description: string
+  primaryKey?: boolean
+  /** Foreign key target as 'table.column'. */
+  references?: string
 }
 
 export interface TableDoc {
