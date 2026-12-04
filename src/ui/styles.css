@@ -202,7 +202,7 @@ tr:hover td { background: color-mix(in srgb, var(--violet) 6%, transparent); }
 @keyframes star { from { transform: scale(0) rotate(-40deg); } }
 .modal-body { padding: 20px 24px 24px; display: grid; gap: 14px; }
 .reward-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.reward { white-space: nowrap; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font-weight: 600; font-size: 15px; }
+.reward { flex: none; white-space: nowrap; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font-weight: 600; font-size: 15px; }
 .reward.xp { color: var(--green); }
 .reward.rank { color: var(--violet); }
 .reward.ach { color: var(--gold); }
