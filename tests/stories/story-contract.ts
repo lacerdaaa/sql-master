@@ -2,7 +2,25 @@ import { PGlite } from '@electric-sql/pglite'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { expectedOf, grade, runOptionsFor } from '../../src/engine/grading'
 import { SandboxedRunner } from '../../src/engine/sandbox'
-import type { QueryRun, Story } from '../../src/engine/types'
+import type { QueryRun, Story, TableDoc } from '../../src/engine/types'
+
+const KEYS_SQL = `
+  select c.conrelid::regclass::text || '.' || a.attname || case c.contype when 'p' then ' PK' else ' -> ' || c.confrelid::regclass::text || '.' || fa.attname end
+  from pg_constraint c
+  join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+  left join pg_attribute fa on fa.attrelid = c.confrelid and fa.attnum = c.confkey[1]
+  where c.contype in ('p', 'f') and c.connamespace = 'public'::regnamespace`
+
+const COLUMNS_SQL = "select table_name || '.' || column_name from information_schema.columns where table_schema = 'public'"
+
+function documentedKeys(tables: TableDoc[]): string[] {
+  return tables.flatMap((t) =>
+    t.columns.flatMap((c) => [
+      ...(c.primaryKey ? [`${t.name}.${c.name} PK`] : []),
+      ...(c.references ? [`${t.name}.${c.name} -> ${c.references}`] : []),
+    ]),
+  )
+}
 
 /**
  * Rules every story must follow, whatever it is about: its seed is
@@ -33,6 +51,21 @@ export function describeStoryContract(story: Story): void {
       const actual = out.result.rows.map(([t, c]) => `${t}.${c}`).sort()
       const documented = story.schema.flatMap((t) => t.columns.map((c) => `${t.name}.${c.name}`)).sort()
       expect(documented).toEqual(actual)
+    })
+
+    it('documents the primary and foreign keys that exist', async () => {
+      const out = await runner.run(KEYS_SQL)
+      if (!out.ok) throw new Error(out.error.message)
+      expect(documentedKeys(story.schema).sort()).toEqual(out.result.rows.map((r) => String(r[0])).sort())
+    })
+
+    it('documents the extra tables of each mission as they exist after its setup', async () => {
+      for (const m of missions.filter((x) => x.tables?.length)) {
+        const out = await runner.run(COLUMNS_SQL, { setup: m.setup })
+        if (!out.ok) throw new Error(`${m.id}: ${out.error.message}`)
+        const actual = new Set(out.result.rows.map((r) => String(r[0])))
+        for (const t of m.tables!) for (const c of t.columns) expect(actual.has(`${t.name}.${c.name}`), `${m.id}: ${t.name}.${c.name}`).toBe(true)
+      }
     })
 
     it('uses unique mission ids and known characters', () => {
