@@ -98,6 +98,13 @@ describe('SandboxedRunner', () => {
     expect(out.ok && out.log).toEqual([{ command: 'UPDATE', rows: 1 }])
   })
 
+  it('reports a verification that cannot run as a notice, without failing the script', async () => {
+    const out = await runner.run('select 1', { verify: 'select * from missing_table' })
+    expect(out.ok).toBe(true)
+    expect(out.ok && out.verify).toBeUndefined()
+    expect(out.ok && out.notices.join(' ')).toMatch(/missing_table/)
+  })
+
   it('stops at the failing statement and says which one it was', async () => {
     const out = await runner.run('delete from t where id = 1; selec 1; delete from t')
     expect(out.ok).toBe(false)

@@ -138,9 +138,16 @@ export class SandboxedRunner implements SqlRunner {
       let verify: QueryResult | undefined
       if (options.verify) {
         const verifyStarted = performance.now()
-        const results = await exec(options.verify)
-        const last = results[results.length - 1]
-        if (last) verify = toQueryResult(last, performance.now() - verifyStarted)
+        await exec(`SAVEPOINT ${STATEMENT}`)
+        try {
+          const results = await exec(options.verify)
+          const last = results[results.length - 1]
+          if (last) verify = toQueryResult(last, performance.now() - verifyStarted)
+          await exec(`RELEASE SAVEPOINT ${STATEMENT}`)
+        } catch (err) {
+          await exec(`ROLLBACK TO SAVEPOINT ${STATEMENT}`)
+          notices.push(`A conferência da missão não conseguiu rodar depois do seu script: ${toQueryError(err).message}`)
+        }
       }
 
       const result = shown ?? { columns: [], rows: [], command: 'EMPTY', durationMs: 0 }
