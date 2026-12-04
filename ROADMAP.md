@@ -12,17 +12,17 @@
 | 6 · O insider | Recursive CTEs over the money chain | done |
 | 7 · Fechando o cerco | UPDATE inside transactions, constraints, indexes, EXPLAIN | done |
 
-## Now: Safra de Dados (data warehouse, ETL and modelling)
+## Done: Safra de Dados (data warehouse, ETL and modelling)
 
 | Chapter | Topic | Status |
 |---|---|---|
 | 1 · Conhecendo as fontes | Profiling: UNION ALL, NULL vs blank, FILTER, normalization, regex, CASE, dirty keys | done |
 | 2 · Limpeza | Staging with CREATE TABLE AS, to_date, to_timestamp, Brazilian numbers, business rules, canonical keys | done |
 | 3 · Modelagem | Grain, business vs surrogate keys, star schema DDL from an ERD, generate_series date dimension | done |
-| 4 · Primeira carga | INSERT … SELECT, key lookups, ON CONFLICT, dedup with ROW_NUMBER | next |
-| 5 · Carga incremental | Watermarks, MERGE, idempotent loads | planned |
-| 6 · Histórico | Slowly changing dimension type 2 | planned |
-| 7 · Fechamento | Reconciliation, data quality checks, views and materialized views | planned |
+| 4 · Primeira carga | INSERT … SELECT, key lookups, DISTINCT ON, quarantine, ON CONFLICT | done |
+| 5 · Carga incremental | Watermarks, MERGE, idempotent loads in a transaction | done |
+| 6 · Histórico | Slowly changing dimension type 2, IS DISTINCT FROM, partial unique index, as-of joins | done |
+| 7 · Fechamento | date_trunc, FULL OUTER JOIN reconciliation, duplicate detection with a date window, views, materialized views | done |
 
 **Premise:** a grain trading company builds its first data warehouse. Data arrives dirty from three
 systems (weighbridge, contracts, finance) and the player builds the loads until the board report

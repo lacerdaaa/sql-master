@@ -22,10 +22,10 @@ Pick a story from **Histórias** in the header (or open `#jacaranda-bank` / `#sa
 | 6 · O insider | Recursive CTEs: generated series, chains, trees, depth limits | ✅ playable |
 | 7 · Fechando o cerco | UPDATE (… FROM, RETURNING), CREATE TABLE with constraints, transactions, INSERT … SELECT, indexes, EXPLAIN | ✅ playable |
 
-### Safra de Dados (in progress)
+### Safra de Dados
 
 A grain trading company builds its first data warehouse from three dirty source systems.
-Chapters 1 (profiling), 2 (cleaning and staging) and 3 (dimensional modelling) are playable; see [ROADMAP.md](ROADMAP.md) for the rest.
+All 7 chapters are playable: profiling, cleaning and staging, dimensional modelling, first load, incremental load, SCD type 2 history and reconciliation. See [ROADMAP.md](ROADMAP.md) for details.
 
 ## How it plays
 
