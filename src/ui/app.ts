@@ -18,9 +18,10 @@ import {
 import type { Progress, ProgressStore } from '../engine/progress'
 import { nextRank, rankFor, rankProgress } from '../engine/ranks'
 import { hintCost } from '../engine/scoring'
-import type { BriefingLine, Mission, QueryOutcome, QueryResult, SqlRunner, Story } from '../engine/types'
+import type { BriefingLine, Mission, QueryOutcome, QueryResult, SqlRunner, Story, TableDoc } from '../engine/types'
 import { byId, copyText, esc, formatXp } from './dom'
-import { createEditor, insertAtCursor, setEditorText } from './editor'
+import { createEditor, insertAtCursor, setEditorTables, setEditorText } from './editor'
+import { renderErd } from './erd'
 import { icons, starRow } from './icons'
 import { renderResults, renderRow } from './results'
 
@@ -33,6 +34,7 @@ export class App {
   private busy = false
   private dbReady = false
   private confirmingReset = false
+  private schemaView: 'list' | 'diagram' = 'list'
   private readonly expected = new Map<string, QueryResult>()
   private draftTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -187,6 +189,7 @@ export class App {
             }</p>`
           : ''
       }</div>
+      ${m.diagram ? `<div class="diagram-card"><small>Modelo</small>${renderErd(m.diagram, `Diagrama do modelo da missão ${m.title}`)}</div>` : ''}
       <details class="lesson" ${firstVisit ? 'open' : ''}>
         <summary>Conceito: ${esc(m.lesson.title)}</summary>
         <p>${esc(m.lesson.body)}</p>
@@ -248,6 +251,7 @@ export class App {
     this.missionId = id
     const p = missionProgress(this.progress, id)
     setEditorText(this.editor, p.draft ?? p.bestSql ?? this.mission.starterSql ?? '')
+    setEditorTables(this.editor, this.availableTables())
     this.renderRail()
     this.renderMissionTop()
     this.renderHints()
@@ -519,7 +523,7 @@ export class App {
             ? this.notebookHtml()
             : this.achievementsHtml()
     byId('overlay').innerHTML = `<div class="scrim" data-close></div>
-      <aside class="drawer" role="dialog" aria-modal="true" aria-label="${esc(titles[kind])}">
+      <aside class="drawer${kind === 'schema' && this.schemaView === 'diagram' ? ' wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(titles[kind])}">
         <div class="drawer-head"><h2>${esc(titles[kind])}</h2><button class="close" type="button" data-close aria-label="Fechar">×</button></div>
         <div class="drawer-body">${body}</div>
       </aside>`
@@ -534,6 +538,12 @@ export class App {
       b.addEventListener('click', () => {
         insertAtCursor(this.editor, b.dataset.insert!)
         this.closeOverlay()
+      }),
+    )
+    overlay.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) =>
+      b.addEventListener('click', () => {
+        this.schemaView = b.dataset.view === 'diagram' ? 'diagram' : 'list'
+        this.openDrawer('schema')
       }),
     )
     overlay.querySelector('[data-reset]')?.addEventListener('click', () => {
@@ -570,8 +580,23 @@ export class App {
       .join('')
   }
 
+  /** Story tables plus the tables this mission adds, without repeats. */
+  private availableTables(): TableDoc[] {
+    const extra = this.mission.tables ?? []
+    const names = new Set(extra.map((t) => t.name))
+    return [...this.story.schema.filter((t) => !names.has(t.name)), ...extra]
+  }
+
   private schemaHtml(): string {
-    return `<p>Toque no nome de uma tabela ou coluna para inserir no editor.</p>${this.story.schema
+    const tables = this.availableTables()
+    const toggle = `<div class="view-toggle" role="group" aria-label="Como mostrar as tabelas">
+      <button type="button" data-view="list" aria-pressed="${this.schemaView === 'list'}">Lista</button>
+      <button type="button" data-view="diagram" aria-pressed="${this.schemaView === 'diagram'}">Diagrama</button>
+    </div>`
+    if (this.schemaView === 'diagram') {
+      return `${toggle}${renderErd(tables)}<p>As linhas ligam cada chave estrangeira (FK) à chave primária (PK) que ela referencia.</p>`
+    }
+    return `${toggle}<p>Toque no nome de uma tabela ou coluna para inserir no editor.</p>${tables
       .map(
         (t) => `<details class="table-doc">
           <summary><b>${esc(t.name)}</b><span>${esc(t.description)}</span></summary>
@@ -580,7 +605,9 @@ export class App {
             ${t.columns
               .map(
                 (c) =>
-                  `<li class="col"><button type="button" data-insert="${esc(c.name)}">${esc(c.name)}</button><em>${esc(c.type)}</em><span>${esc(c.description)}</span></li>`,
+                  `<li class="col"><button type="button" data-insert="${esc(c.name)}">${esc(c.name)}</button><em>${esc(
+                    [c.primaryKey ? 'PK' : '', c.references ? `FK → ${c.references}` : '', c.type].filter(Boolean).join(' · '),
+                  )}</em><span>${esc(c.description)}</span></li>`,
               )
               .join('')}
           </ul>
