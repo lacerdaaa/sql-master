@@ -12,6 +12,7 @@ export const RANKS: Rank[] = [
   { id: 'specialist', title: 'Especialista em Fraude', minXp: 2600 },
   { id: 'coordinator', title: 'Coordenador de Investigações', minXp: 4000 },
   { id: 'head', title: 'Head de Prevenção a Fraudes', minXp: 6500 },
+  { id: 'director', title: 'Diretor de Segurança Financeira', minXp: 8500 },
 ]
 
 export function rankFor(xp: number): Rank {
