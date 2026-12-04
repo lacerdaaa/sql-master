@@ -13,7 +13,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'first-try', title: 'Na mosca', description: 'Acertou uma missão na primeira tentativa.' },
   { id: 'streak-3', title: 'Em sequência', description: 'Acertou três missões seguidas de primeira.' },
   { id: 'persistent', title: 'Persistente', description: 'Acertou depois de cinco tentativas erradas.' },
-  { id: 'night-owl', title: 'Coruja', description: 'Resolveu uma missão entre meia-noite e 5h, como os fraudadores.' },
+  { id: 'night-owl', title: 'Coruja', description: 'Resolveu uma missão entre meia-noite e 5h.' },
   { id: 'learning-from-errors', title: 'Aprendendo com os erros', description: 'Leu dez mensagens de erro do Postgres.' },
   { id: 'own-instinct', title: 'Faro próprio', description: 'Fechou um capítulo sem abrir nenhuma dica.' },
   { id: 'chapter-closed', title: 'Fim do expediente', description: 'Concluiu um capítulo inteiro.' },
