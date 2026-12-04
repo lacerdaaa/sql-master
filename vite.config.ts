@@ -16,6 +16,8 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    // PGlite runs long synchronous WASM calls; child processes keep the RPC with the runner responsive.
+    pool: 'forks',
     include: ['tests/**/*.test.ts'],
     testTimeout: 30_000,
     hookTimeout: 60_000,
