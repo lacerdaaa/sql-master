@@ -105,6 +105,11 @@ describe('SandboxedRunner', () => {
     expect(out.ok && out.notices.join(' ')).toMatch(/missing_table/)
   })
 
+  it('names statements without columns by their keyword', async () => {
+    const out = await runner.run('create table copy as select * from t; select count(*) from copy')
+    expect(out.ok && out.log.map((l) => l.command)).toEqual(['CREATE', 'SELECT'])
+  })
+
   it('runs the mission setup before the script', async () => {
     const out = await runner.run('select count(*) from staged', {
       setup: 'create table staged as select * from t where id = 1',

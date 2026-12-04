@@ -1,5 +1,5 @@
 import type { PGlite, Results } from '@electric-sql/pglite'
-import { findForbiddenStatement } from './sql-guard'
+import { findForbiddenStatement, stripCommentsAndLiterals } from './sql-guard'
 import { classifyStatement, splitStatements } from './statements'
 import type { QueryError, QueryOutcome, QueryResult, RunOptions, SqlRunner, SqlValue, StatementLog } from './types'
 
@@ -143,6 +143,12 @@ export class SandboxedRunner implements SqlRunner {
           const last = results[results.length - 1]
           if (!last) continue
           const result = toQueryResult(last, performance.now() - stepStarted)
+          // Statements without columns are named by their first keyword:
+          // PGlite tags CREATE TABLE … AS as SELECT.
+          if (result.columns.length === 0) {
+            const keyword = /^[a-z]+/i.exec(stripCommentsAndLiterals(statement).trim())?.[0]
+            if (keyword) result.command = keyword.toUpperCase()
+          }
           log.push({ command: result.command, rows: last.affectedRows ?? result.rows.length })
           if (pass === passes && (result.columns.length > 0 || !shown || shown.columns.length === 0)) shown = result
         }

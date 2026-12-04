@@ -26,7 +26,7 @@ export function renderResults(result: QueryResult, log: StatementLog[] = []): st
     const what =
       log.length > 1
         ? `Script executado: ${log.length} comandos`
-        : `Comando ${esc(result.command)} executado${log[0]?.rows ? `, ${log[0].rows} linha(s) afetada(s)` : ''}`
+        : `Comando ${esc(result.command)} executado${log[0]?.rows ? `, ${log[0].rows} linha(s)` : ''}`
     return `<div class="results">${renderLog(log)}<div class="empty">${what}. Tudo é desfeito ao final, então pode testar à vontade.</div></div>`
   }
   const numeric = result.columns.map((c) => NUMERIC_TYPES.has(c.dataTypeId))
