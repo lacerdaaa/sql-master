@@ -21,6 +21,11 @@ export const DUPLICATE_PRODUCERS = 8
 export const CONTRACT_COUNT = 300
 export const RESENT_TICKETS = 45
 export const DUPLICATE_PAYMENTS = 6
+export const JULY_TICKETS = 160
+export const CORRECTED_TICKETS = 25
+export const PRODUCER_MOVES = 9
+export const PRODUCER_RENAMES = 3
+export const NOOP_CHANGES = 3
 /** Price of a ton, from the price of a 60 kg bag. */
 export const BAGS_PER_TON = 1000 / 60
 
@@ -79,6 +84,12 @@ function brNumber(value: number, decimals = 2): string {
 
 export interface SafraWorld {
   sql: string
+  /**
+   * What arrives after the first load: a July batch from the scale (new loads and
+   * re-weighed June loads), July payments, and producer registration changes.
+   * Applied only by the setup of later chapters.
+   */
+  updatesSql: string
   truth: {
     producers: number
     contracts: number
@@ -94,6 +105,11 @@ export interface SafraWorld {
     overpaid: number
     signedAtFormats: { iso: number; br: number; other: number }
     volumeNotPlainNumber: number
+    julyTickets: number
+    correctedTickets: number
+    julyPayments: number
+    producerChanges: number
+    noopChanges: number
   }
 }
 
@@ -410,8 +426,100 @@ export function generateSafra(seed = SEED): SafraWorld {
     'ANALYZE;',
   ].join('\n\n')
 
+  // Later arrivals --------------------------------------------------------------
+  // A separate generator, so everything above stays exactly the same.
+  const u = new Random(seed + 1)
+  const isoTime = (d: Date) => `${iso(d)} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`
+
+  const active = contracts.filter((c) => c.status === 'ativo')
+  const julyRows: Literal[][] = []
+  for (let i = 0; i < JULY_TICKETS; i++) {
+    const c = u.pick(active)
+    const net = u.int(25_000, 38_000)
+    const tare = u.int(14_000, 17_500)
+    const at = new Date(Date.UTC(2026, 6, u.int(1, 5), u.int(6, 21), u.int(0, 59), u.int(0, 59)))
+    const loaded = new Date(at)
+    loaded.setUTCDate(loaded.getUTCDate() + 1)
+    loaded.setUTCHours(2, u.int(0, 30), u.int(0, 59))
+    julyRows.push([
+      `T${pad(tickets.length + i + 1, 6)}`,
+      c.number,
+      u.chance(0.7) ? mercosul() : oldPlate(),
+      u.pick(COMMODITY_SPELLINGS[c.commodity]),
+      String(tare + net),
+      String(tare),
+      (c.commodity === 'soja' ? u.cents(11, 16) : u.cents(12, 18)).toFixed(1),
+      isoTime(at),
+      isoTime(loaded),
+    ])
+  }
+
+  // Some June loads were re-weighed: the scale resends them with a corrected tare.
+  const juneExact = tickets.filter((t) => t.weighedAt.getUTCMonth() === 5 && t.reference === t.contract.number)
+  const corrected = u.shuffle(juneExact).slice(0, CORRECTED_TICKETS)
+  const correctionRows: Literal[][] = corrected.map((t) => {
+    const tare = t.tare + u.int(300, 1_200)
+    return [
+      t.id,
+      t.reference,
+      t.plate,
+      t.commodity,
+      String(t.gross),
+      String(tare),
+      t.moisture.toFixed(1),
+      isoTime(t.weighedAt),
+      `2026-07-03 02:${pad(u.int(31, 59))}:${pad(u.int(0, 59))}`,
+    ]
+  })
+
+  // June deliveries are paid in early July.
+  const julyPaymentRows: Literal[][] = []
+  for (const { contract, netKg, month } of byContractMonth.values()) {
+    if (month.getUTCMonth() !== 5 || month.getUTCFullYear() !== 2026) continue
+    const amount = Math.round((netKg / 1000) * contract.price * BAGS_PER_TON * 100) / 100
+    const paidAt = new Date(Date.UTC(2026, 6, u.int(3, 6)))
+    julyPaymentRows.push([`PG${pad(payments.length + julyPaymentRows.length + 1, 5)}`, contract.number, amount.toFixed(2), iso(paidAt), u.pick(['TED', 'PIX'])])
+  }
+
+  // Registration changes from the new producer portal: moves, renames, and a few
+  // records that repeat what is already registered.
+  const stable = u.shuffle(producers.filter((p) => p.city !== null && !duplicates.some((d) => d.digits === p.digits)))
+  const changeRows: Literal[][] = []
+  const changeDate = () => iso(new Date(Date.UTC(2026, u.int(0, 5), u.int(1, 28))))
+  const ufOf = (p: Producer) => PLACES.find(([city]) => city === p.city)![1]
+  stable.slice(0, PRODUCER_MOVES).forEach((p) => {
+    const [city, uf] = u.pick(PLACES.filter(([c, f]) => c !== p.city && f !== ufOf(p)))
+    changeRows.push([p.digits, p.name, city, uf, changeDate()])
+  })
+  stable.slice(PRODUCER_MOVES, PRODUCER_MOVES + PRODUCER_RENAMES).forEach((p) => {
+    const renamed = p.company ? p.name.replace(' Ltda', ' S.A.') : `${p.name} ${u.pick(LAST_NAMES)}`
+    changeRows.push([p.digits, renamed, p.city, ufOf(p), changeDate()])
+  })
+  stable.slice(PRODUCER_MOVES + PRODUCER_RENAMES, PRODUCER_MOVES + PRODUCER_RENAMES + NOOP_CHANGES).forEach((p) => {
+    changeRows.push([p.digits, p.name, p.city, ufOf(p), changeDate()])
+  })
+
+  const updatesSql = [
+    insertRows(
+      'raw_scale_tickets',
+      ['ticket_id', 'contract_number', 'plate', 'commodity', 'gross_kg', 'tare_kg', 'moisture_pct', 'weighed_at', 'loaded_at'],
+      [...julyRows, ...correctionRows],
+    ),
+    insertRows('raw_payments', ['payment_id', 'contract_number', 'amount', 'paid_at', 'method'], julyPaymentRows),
+    `CREATE TABLE raw_producer_changes (
+  document text,
+  name text,
+  city text,
+  state text,
+  changed_at text
+);`,
+    insertRows('raw_producer_changes', ['document', 'name', 'city', 'state', 'changed_at'], changeRows),
+    'ANALYZE;',
+  ].join('\n\n')
+
   return {
     sql,
+    updatesSql,
     truth: {
       producers: allProducers.length,
       contracts: contracts.length,
@@ -427,6 +535,11 @@ export function generateSafra(seed = SEED): SafraWorld {
       overpaid: Math.round(twice.reduce((s, p) => s + p.amount, 0) * 100) / 100,
       signedAtFormats: { iso: signedIso, br: signedBr, other: signedOther },
       volumeNotPlainNumber: volumeOdd,
+      julyTickets: JULY_TICKETS,
+      correctedTickets: CORRECTED_TICKETS,
+      julyPayments: julyPaymentRows.length,
+      producerChanges: PRODUCER_MOVES + PRODUCER_RENAMES,
+      noopChanges: NOOP_CHANGES,
     },
   }
 }
