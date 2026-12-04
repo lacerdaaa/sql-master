@@ -6,7 +6,11 @@ uncover a fraud scheme one query at a time. Every query runs on a real PostgreSQ
 
 **Play:** https://lacerdaaa.github.io/sql-master/
 
-## Campaign: O Caso Jacarandá
+## Stories
+
+Pick a story from **Histórias** in the header (or open `#jacaranda-bank` / `#safra`).
+
+### O Caso Jacarandá (complete)
 
 | Chapter | Topic | Status |
 |---|---|---|
@@ -18,7 +22,10 @@ uncover a fraud scheme one query at a time. Every query runs on a real PostgreSQ
 | 6 · O insider | Recursive CTEs: generated series, chains, trees, depth limits | ✅ playable |
 | 7 · Fechando o cerco | UPDATE (… FROM, RETURNING), CREATE TABLE with constraints, transactions, INSERT … SELECT, indexes, EXPLAIN | ✅ playable |
 
-Next up: see [ROADMAP.md](ROADMAP.md) (data warehouse / ETL story, ERD view).
+### Safra de Dados (in progress)
+
+A grain trading company builds its first data warehouse from three dirty source systems.
+Chapter 1 (profiling) is playable; see [ROADMAP.md](ROADMAP.md) for the rest.
 
 ## How it plays
 

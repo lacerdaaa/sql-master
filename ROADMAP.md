@@ -1,6 +1,6 @@
 # Roadmap
 
-## Now: O Caso Jacarandá
+## Done: O Caso Jacarandá
 
 | Chapter | Topic | Status |
 |---|---|---|
@@ -12,9 +12,17 @@
 | 6 · O insider | Recursive CTEs over the money chain | done |
 | 7 · Fechando o cerco | UPDATE inside transactions, constraints, indexes, EXPLAIN | done |
 
-## Next: a data warehouse story (ETL and modelling)
+## Now: Safra de Dados (data warehouse, ETL and modelling)
 
-Starts after the Jacarandá epilogue.
+| Chapter | Topic | Status |
+|---|---|---|
+| 1 · Conhecendo as fontes | Profiling: UNION ALL, NULL vs blank, FILTER, normalization, regex, CASE, dirty keys | done |
+| 2 · Limpeza | Staging tables, casts, to_date/to_number, cleaning rules | next |
+| 3 · Modelagem | Star schema, surrogate keys, DDL from an ERD | planned |
+| 4 · Primeira carga | INSERT … SELECT, key lookups, ON CONFLICT, dedup with ROW_NUMBER | planned |
+| 5 · Carga incremental | Watermarks, MERGE, idempotent loads | planned |
+| 6 · Histórico | Slowly changing dimension type 2 | planned |
+| 7 · Fechamento | Reconciliation, data quality checks, views and materialized views | planned |
 
 **Premise:** a grain trading company builds its first data warehouse. Data arrives dirty from three
 systems (weighbridge, contracts, finance) and the player builds the loads until the board report
@@ -29,12 +37,14 @@ matches finance.
 - Reconciliation: counts and sums between source and target
 - Modelling: write `CREATE TABLE` with PKs, FKs and constraints from an ERD
 
-**Engine support** (shipped with Jacarandá chapter 7)
+**Engine support**
 - Script missions: the player writes several statements (DDL/DML); grading runs a verification
   query after the script, inside the same always-rolled-back transaction.
 - Player transactions (`BEGIN`/`COMMIT`/`ROLLBACK`/savepoints) emulated with savepoints.
 - Pattern checks on the verification output (for example `EXPLAIN` plans).
 - Structure checks through `information_schema` and `pg_constraint`.
+- Mission setup SQL (the state a chapter starts from) and run-twice idempotency checks.
+- Story picker (`#story-id` in the URL), per-story progress and career ladders.
 
 ## Cross-cutting: ERD view
 
