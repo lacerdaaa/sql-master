@@ -1,0 +1,57 @@
+# SQL Master
+
+Story-driven, gamified SQL practice. You play a junior data analyst at a fictional digital bank and
+uncover a fraud scheme one query at a time. Every query runs on a real PostgreSQL database
+([PGlite](https://pglite.dev)) inside your browser — no server, no install.
+
+## Campaign: O Caso Jacarandá
+
+| Chapter | Topic | Status |
+|---|---|---|
+| 1 · Primeiro dia | SELECT, WHERE, ORDER BY, LIMIT, BETWEEN, IN, LIKE/ILIKE, NULL, DISTINCT | ✅ playable |
+| 2 · O padrão | GROUP BY, HAVING, aggregates, dates | planned |
+| 3 · Siga o dinheiro | JOINs | planned |
+| 4 · A rede | Subqueries, EXISTS, CTEs | planned |
+| 5 · Linha do tempo | Window functions | planned |
+| 6 · O insider | Recursive CTEs | planned |
+| Epilogue | UPDATE in transactions, indexes, EXPLAIN | planned |
+
+## How it plays
+
+- Each mission has a briefing, a task, a short lesson and up to three hints.
+- **Grading compares result sets**, not SQL text: any correct query passes. Column names are
+  ignored unless the mission asks for them, column order is flexible, and row order only matters
+  when the mission asks for sorting. Wrong answers explain what differs (missing rows, extra rows,
+  wrong column, wrong order).
+- Every query runs inside a transaction that is always rolled back, so you can `DELETE` freely.
+- XP, stars (hints cost stars and XP), career ranks, achievements and an investigation notebook.
+
+## Architecture
+
+```
+src/
+  engine/   story-agnostic core: sandboxed runner, result checker, scoring, ranks,
+            achievements, game rules, progress store interface
+  db/       PGlite inside a Web Worker, with query timeout and restart
+  stories/  story packs: schema + deterministic seed + chapters (missions, hints, clues)
+  ui/       vanilla TypeScript UI with a CodeMirror 6 editor
+```
+
+- **Stories are data.** A new story is a new folder in `src/stories/` with its schema, a seeded
+  data generator and chapters. The engine doesn't know about banks or fraud.
+- **Progress lives behind `ProgressStore`.** Today it's `localStorage`; an API-backed store with
+  accounts and leaderboards can implement the same interface.
+- **The story data is generated deterministically** (seeded PRNG), and tests check every mission
+  solution, hint and clue against it, so the narrative can't drift from the data.
+
+## Development
+
+```bash
+npm install
+npm run dev        # local dev server
+npm test           # engine and story tests (runs real PGlite in Node)
+npm run build      # typecheck + static build in dist/
+```
+
+The build is fully static (`base: './'`), so `dist/` can be served from any static host.
+First load downloads ~16 MB of Postgres WebAssembly; browsers cache it afterwards.
