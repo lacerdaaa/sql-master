@@ -25,7 +25,7 @@ Pick a story from **Histórias** in the header (or open `#jacaranda-bank` / `#sa
 ### Safra de Dados (in progress)
 
 A grain trading company builds its first data warehouse from three dirty source systems.
-Chapters 1 (profiling) and 2 (cleaning and staging) are playable; see [ROADMAP.md](ROADMAP.md) for the rest.
+Chapters 1 (profiling), 2 (cleaning and staging) and 3 (dimensional modelling) are playable; see [ROADMAP.md](ROADMAP.md) for the rest.
 
 ## How it plays
 
@@ -38,7 +38,8 @@ Chapters 1 (profiling) and 2 (cleaning and staging) are playable; see [ROADMAP.m
   Your own `BEGIN`/`COMMIT`/`ROLLBACK` work as usual: they are emulated with savepoints.
 - Script missions (writes, DDL, indexes) are graded by a verification query that inspects the
   database after your script, or by a pattern on it, such as an `EXPLAIN` plan using an index.
-- XP, stars (hints cost stars and XP), career ranks, achievements and an investigation notebook.
+- XP, stars (hints cost stars and XP), career ranks, achievements and a notebook of clues.
+- The Tabelas drawer shows the schema as a list or as an entity-relationship diagram.
 
 ## Architecture
 

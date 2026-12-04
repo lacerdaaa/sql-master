@@ -18,8 +18,8 @@
 |---|---|---|
 | 1 · Conhecendo as fontes | Profiling: UNION ALL, NULL vs blank, FILTER, normalization, regex, CASE, dirty keys | done |
 | 2 · Limpeza | Staging with CREATE TABLE AS, to_date, to_timestamp, Brazilian numbers, business rules, canonical keys | done |
-| 3 · Modelagem | Star schema, surrogate keys, DDL from an ERD | next |
-| 4 · Primeira carga | INSERT … SELECT, key lookups, ON CONFLICT, dedup with ROW_NUMBER | planned |
+| 3 · Modelagem | Grain, business vs surrogate keys, star schema DDL from an ERD, generate_series date dimension | done |
+| 4 · Primeira carga | INSERT … SELECT, key lookups, ON CONFLICT, dedup with ROW_NUMBER | next |
 | 5 · Carga incremental | Watermarks, MERGE, idempotent loads | planned |
 | 6 · Histórico | Slowly changing dimension type 2 | planned |
 | 7 · Fechamento | Reconciliation, data quality checks, views and materialized views | planned |
@@ -46,11 +46,12 @@ matches finance.
 - Mission setup SQL (the state a chapter starts from) and run-twice idempotency checks.
 - Story picker (`#story-id` in the URL), per-story progress and career ladders.
 
-## Cross-cutting: ERD view
+## Cross-cutting: ERD view (done)
 
-- Render the current story schema as an entity-relationship diagram built from its foreign keys,
-  as an alternative to the table list.
-- Missions that show only the diagram, so reading it is part of solving them.
+- The Tabelas drawer shows the schema as a list or as an entity-relationship diagram, built from
+  the keys documented in each story.
+- Missions can show a model diagram in the briefing and add their own tables (autocomplete included).
+- Possible improvement: route edges around boxes instead of behind them.
 
 ## Later
 
