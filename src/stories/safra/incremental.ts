@@ -52,6 +52,9 @@ WHERE table_name = 'fact_delivery';`
 
 export const LOAD_NEW_PAYMENTS = LOAD_FACT_PAYMENT.replace(/;$/, '\nON CONFLICT (payment_id) DO NOTHING;')
 
-export const INCREMENTAL_SQL = `BEGIN;\n${MERGE_DELIVERIES}\n${ADVANCE_WATERMARK}\n${LOAD_NEW_PAYMENTS}\nCOMMIT;`
+/** The incremental steps, without transaction control (usable inside a mission setup). */
+export const INCREMENTAL_STEPS = `${MERGE_DELIVERIES}\n${ADVANCE_WATERMARK}\n${LOAD_NEW_PAYMENTS}`
+
+export const INCREMENTAL_SQL = `BEGIN;\n${INCREMENTAL_STEPS}\nCOMMIT;`
 
 export { NEW_SINCE_WATERMARK }
