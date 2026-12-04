@@ -10,7 +10,7 @@
 | 4 · A rede | Subqueries, EXISTS/NOT EXISTS, CTEs, intervals | done |
 | 5 · Linha do tempo | Window functions: ROW_NUMBER, RANK, LAG, running totals, PARTITION BY | done |
 | 6 · O insider | Recursive CTEs over the money chain | done |
-| 7 · Fechando o cerco | UPDATE inside transactions, indexes, EXPLAIN | next |
+| 7 · Fechando o cerco | UPDATE inside transactions, constraints, indexes, EXPLAIN | done |
 
 ## Next: a data warehouse story (ETL and modelling)
 
@@ -29,10 +29,12 @@ matches finance.
 - Reconciliation: counts and sums between source and target
 - Modelling: write `CREATE TABLE` with PKs, FKs and constraints from an ERD
 
-**Engine work it needs**
+**Engine support** (shipped with Jacarandá chapter 7)
 - Script missions: the player writes several statements (DDL/DML); grading runs a verification
   query after the script, inside the same always-rolled-back transaction.
-- Structure checks for modelling missions through `information_schema` (tables, columns, PKs, FKs).
+- Player transactions (`BEGIN`/`COMMIT`/`ROLLBACK`/savepoints) emulated with savepoints.
+- Pattern checks on the verification output (for example `EXPLAIN` plans).
+- Structure checks through `information_schema` and `pg_constraint`.
 
 ## Cross-cutting: ERD view
 

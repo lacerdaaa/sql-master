@@ -16,7 +16,7 @@ uncover a fraud scheme one query at a time. Every query runs on a real PostgreSQ
 | 4 · A rede | Scalar and correlated subqueries, IN, EXISTS/NOT EXISTS, CTEs, intervals | ✅ playable |
 | 5 · Linha do tempo | ROW_NUMBER, RANK, LAG, running totals, PARTITION BY, windows over GROUP BY | ✅ playable |
 | 6 · O insider | Recursive CTEs: generated series, chains, trees, depth limits | ✅ playable |
-| 7 · Fechando o cerco | UPDATE in transactions, indexes, EXPLAIN | planned |
+| 7 · Fechando o cerco | UPDATE (… FROM, RETURNING), CREATE TABLE with constraints, transactions, INSERT … SELECT, indexes, EXPLAIN | ✅ playable |
 
 Next up: see [ROADMAP.md](ROADMAP.md) (data warehouse / ETL story, ERD view).
 
@@ -27,7 +27,10 @@ Next up: see [ROADMAP.md](ROADMAP.md) (data warehouse / ETL story, ERD view).
   ignored unless the mission asks for them, column order is flexible, and row order only matters
   when the mission asks for sorting. Wrong answers explain what differs (missing rows, extra rows,
   wrong column, wrong order).
-- Every query runs inside a transaction that is always rolled back, so you can `DELETE` freely.
+- Every script runs inside a transaction that is always rolled back, so you can `DELETE` freely.
+  Your own `BEGIN`/`COMMIT`/`ROLLBACK` work as usual: they are emulated with savepoints.
+- Script missions (writes, DDL, indexes) are graded by a verification query that inspects the
+  database after your script, or by a pattern on it, such as an `EXPLAIN` plan using an index.
 - XP, stars (hints cost stars and XP), career ranks, achievements and an investigation notebook.
 
 ## Architecture
