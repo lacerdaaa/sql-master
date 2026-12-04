@@ -1,7 +1,7 @@
 import { indentWithTab } from '@codemirror/commands'
 import { PostgreSQL, sql } from '@codemirror/lang-sql'
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
-import { EditorState, Prec } from '@codemirror/state'
+import { Compartment, EditorState, Prec } from '@codemirror/state'
 import { EditorView, keymap, placeholder } from '@codemirror/view'
 import { tags as t } from '@lezer/highlight'
 import { basicSetup } from 'codemirror'
@@ -36,9 +36,20 @@ const highlight = HighlightStyle.define([
   { tag: [t.typeName, t.standard(t.name)], color: 'var(--star)' },
 ])
 
+const language = new Compartment()
+
+function sqlFor(tables: TableDoc[]) {
+  const completionSchema = Object.fromEntries(tables.map((table) => [table.name, table.columns.map((c) => c.name)]))
+  return sql({ dialect: PostgreSQL, schema: completionSchema, upperCaseKeywords: true })
+}
+
+/** Swaps the tables offered by autocomplete, e.g. when a mission adds staging tables. */
+export function setEditorTables(view: EditorView, tables: TableDoc[]): void {
+  view.dispatch({ effects: language.reconfigure(sqlFor(tables)) })
+}
+
 /** Creates the SQL editor with schema-aware autocomplete and run/submit shortcuts. */
 export function createEditor(parent: HTMLElement, schema: TableDoc[], handlers: EditorHandlers): EditorView {
-  const completionSchema = Object.fromEntries(schema.map((table) => [table.name, table.columns.map((c) => c.name)]))
   const shortcuts = Prec.highest(
     keymap.of([
       { key: 'Mod-Shift-Enter', run: () => (handlers.onSubmit(), true) },
@@ -54,7 +65,7 @@ export function createEditor(parent: HTMLElement, schema: TableDoc[], handlers: 
         shortcuts,
         basicSetup,
         keymap.of([indentWithTab]),
-        sql({ dialect: PostgreSQL, schema: completionSchema, upperCaseKeywords: true }),
+        language.of(sqlFor(schema)),
         syntaxHighlighting(highlight),
         theme,
         placeholder('Escreva sua consulta aqui. Ctrl+Enter executa.'),
