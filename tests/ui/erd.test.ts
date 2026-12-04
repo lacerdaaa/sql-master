@@ -50,6 +50,14 @@ describe('layoutErd', () => {
     expect(layoutErd(cycle).boxes).toHaveLength(2)
   })
 
+  it('splits a crowded level into a grid', () => {
+    const loose = Array.from({ length: 7 }, (_, i) => table(`t${i}`, [{ name: 'id', type: 'int', description: '' }]))
+    const { boxes } = layoutErd(loose)
+    const columns = new Set(boxes.map((b) => b.x))
+    expect(columns.size).toBe(3)
+    for (const x of columns) expect(boxes.filter((b) => b.x === x).length).toBeLessThanOrEqual(3)
+  })
+
   it('sizes the canvas to fit every box', () => {
     const { boxes, width, height } = layoutErd(star)
     for (const b of boxes) {

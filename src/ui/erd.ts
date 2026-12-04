@@ -8,6 +8,7 @@ const PADDING_BOTTOM = 8
 const GAP_X = 96
 const GAP_Y = 28
 const MARGIN = 16
+const MAX_STACK = 3
 
 export interface Box {
   table: TableDoc
@@ -60,14 +61,26 @@ export function layoutErd(tables: TableDoc[]): ErdLayout {
   }
   for (const t of tables) levelOf(t.name, new Set())
 
+  // Levels with many tables are split into sub-columns of at most MAX_STACK tables,
+  // so loose tables (like raw exports without keys) form a grid instead of a tower.
+  const maxLevel = Math.max(0, ...levels.values())
+  const slots: { table: TableDoc; level: number; slot: number }[] = []
+  let slot = 0
+  for (let level = 0; level <= maxLevel; level++) {
+    const inLevel = tables.filter((t) => levels.get(t.name) === level)
+    const subColumns = Math.max(1, Math.ceil(inLevel.length / MAX_STACK))
+    const perColumn = Math.ceil(inLevel.length / subColumns)
+    inLevel.forEach((table, i) => slots.push({ table, level, slot: slot + Math.floor(i / perColumn) }))
+    slot += subColumns
+  }
+
   const boxes: Box[] = []
   const columnHeights: number[] = []
-  for (const table of tables) {
-    const level = levels.get(table.name)!
+  for (const { table, level, slot: s } of slots) {
     const height = HEADER + table.columns.length * ROW + PADDING_BOTTOM
-    const y = MARGIN + (columnHeights[level] ?? 0)
-    boxes.push({ table, x: MARGIN + level * (BOX_WIDTH + GAP_X), y, height, level })
-    columnHeights[level] = (columnHeights[level] ?? 0) + height + GAP_Y
+    const y = MARGIN + (columnHeights[s] ?? 0)
+    boxes.push({ table, x: MARGIN + s * (BOX_WIDTH + GAP_X), y, height, level })
+    columnHeights[s] = (columnHeights[s] ?? 0) + height + GAP_Y
   }
 
   const boxOf = new Map(boxes.map((b) => [b.table.name, b]))
@@ -91,11 +104,11 @@ export function layoutErd(tables: TableDoc[]): ErdLayout {
     }
   }
 
-  const levelsUsed = Math.max(0, ...boxes.map((b) => b.level)) + 1
+  const columnsUsed = Math.max(1, slot)
   return {
     boxes,
     edges,
-    width: MARGIN * 2 + levelsUsed * BOX_WIDTH + (levelsUsed - 1) * GAP_X,
+    width: MARGIN * 2 + columnsUsed * BOX_WIDTH + (columnsUsed - 1) * GAP_X,
     height: MARGIN * 2 + Math.max(0, ...columnHeights.map((h) => h - GAP_Y)),
   }
 }
