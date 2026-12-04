@@ -143,6 +143,8 @@ export interface Story {
   schema: TableDoc[]
   chapters: Chapter[]
   upcoming?: UpcomingChapter
+  /** Shown after the last chapter's epilogue when nothing is announced. */
+  ending?: string
   /** SQL that creates and fills the story database. */
   seedSql: () => string
 }

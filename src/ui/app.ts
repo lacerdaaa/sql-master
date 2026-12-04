@@ -479,7 +479,7 @@ export class App {
              ? `<p>Próximo: capítulo ${next.number}, ${esc(next.title)}. ${esc(next.synopsis)}</p>`
              : upcoming
                ? `<p>O capítulo ${upcoming.number} (${esc(upcoming.concepts)}) está sendo escrito. Até lá, refaça missões para buscar 3 estrelas.</p>`
-               : '<p>Fim da história, por enquanto.</p>'
+               : `<p>${esc(this.story.ending ?? 'Fim da história, por enquanto.')}</p>`
          }
          <div class="modal-actions">
            <button class="btn${next ? '' : ' primary'}" type="button" data-close>Fechar</button>
