@@ -421,6 +421,15 @@ export function generateWorld(seed = SEED): GeneratedWorld {
     })
   }
 
+  // The final account keeps what it received and did not withdraw, so its
+  // balance tells the story: most of the money is still sitting there.
+  const cents = (v: number) => Math.round(v * 100)
+  const arrived = txs.filter((t) => t.counterpartyKey === finalAccount.key).reduce((s, t) => s + cents(t.amount), 0)
+  const withdrawn = txs
+    .filter((t) => t.accountKey === finalAccount.key && t.kind === 'withdrawal')
+    .reduce((s, t) => s + cents(t.amount), 0)
+  finalAccount.balance = (cents(finalAccount.balance) + arrived - withdrawn) / 100
+
   // Ids follow chronological order, like a real sequence would --------------
   const byTime = <T>(rows: T[], at: (row: T) => string) =>
     rows
