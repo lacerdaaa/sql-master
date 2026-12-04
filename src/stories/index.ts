@@ -1,8 +1,10 @@
 import type { Story } from '../engine/types'
 import { JACARANDA_BANK } from './jacaranda-bank'
+import { SAFRA } from './safra'
 
 export const STORIES: Record<string, Story> = {
   [JACARANDA_BANK.id]: JACARANDA_BANK,
+  [SAFRA.id]: SAFRA,
 }
 
 export const DEFAULT_STORY_ID = JACARANDA_BANK.id
