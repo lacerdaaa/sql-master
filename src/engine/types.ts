@@ -85,6 +85,13 @@ export interface Chapter {
   epilogue: BriefingLine[]
 }
 
+/** A chapter that is announced but not playable yet. */
+export interface UpcomingChapter {
+  number: number
+  title: string
+  concepts: string
+}
+
 export interface ColumnDoc {
   name: string
   type: string
@@ -107,6 +114,7 @@ export interface Story {
   /** Documentation of the story database, shown in the schema explorer. */
   schema: TableDoc[]
   chapters: Chapter[]
+  upcoming?: UpcomingChapter
   /** SQL that creates and fills the story database. */
   seedSql: () => string
 }
