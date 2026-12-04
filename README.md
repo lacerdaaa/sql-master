@@ -18,6 +18,8 @@ uncover a fraud scheme one query at a time. Every query runs on a real PostgreSQ
 | 6 · O insider | Recursive CTEs | planned |
 | Epilogue | UPDATE in transactions, indexes, EXPLAIN | planned |
 
+Next up: see [ROADMAP.md](ROADMAP.md) (data warehouse / ETL story, ERD view).
+
 ## How it plays
 
 - Each mission has a briefing, a task, a short lesson and up to three hints.
