@@ -206,7 +206,7 @@ tr:hover td { background: color-mix(in srgb, var(--violet) 6%, transparent); }
 .reward { flex: none; white-space: nowrap; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font-weight: 600; font-size: 15px; }
 .reward.xp { color: var(--green); }
 .reward.rank { color: var(--violet); }
-.reward.ach { color: var(--gold); }
+.reward.badge { color: var(--gold); }
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .intro-lines { display: grid; gap: 10px; }
 

@@ -410,7 +410,7 @@ export class App {
     const rewards = [
       xp && xp.type === 'xp' ? `<span class="reward xp">+${xp.amount} XP</span>` : '',
       rankUp && rankUp.type === 'rank-up' ? `<span class="reward rank">Promoção: ${esc(rankUp.rank.title)}</span>` : '',
-      ...achievements.map((a) => `<span class="reward ach">${esc(a.title)}</span>`),
+      ...achievements.map((a) => `<span class="reward badge">${esc(a.title)}</span>`),
     ].join('')
 
     this.openModal(
