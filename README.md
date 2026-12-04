@@ -25,7 +25,7 @@ Pick a story from **Histórias** in the header (or open `#jacaranda-bank` / `#sa
 ### Safra de Dados (in progress)
 
 A grain trading company builds its first data warehouse from three dirty source systems.
-Chapter 1 (profiling) is playable; see [ROADMAP.md](ROADMAP.md) for the rest.
+Chapters 1 (profiling) and 2 (cleaning and staging) are playable; see [ROADMAP.md](ROADMAP.md) for the rest.
 
 ## How it plays
 

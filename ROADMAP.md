@@ -17,8 +17,8 @@
 | Chapter | Topic | Status |
 |---|---|---|
 | 1 · Conhecendo as fontes | Profiling: UNION ALL, NULL vs blank, FILTER, normalization, regex, CASE, dirty keys | done |
-| 2 · Limpeza | Staging tables, casts, to_date/to_number, cleaning rules | next |
-| 3 · Modelagem | Star schema, surrogate keys, DDL from an ERD | planned |
+| 2 · Limpeza | Staging with CREATE TABLE AS, to_date, to_timestamp, Brazilian numbers, business rules, canonical keys | done |
+| 3 · Modelagem | Star schema, surrogate keys, DDL from an ERD | next |
 | 4 · Primeira carga | INSERT … SELECT, key lookups, ON CONFLICT, dedup with ROW_NUMBER | planned |
 | 5 · Carga incremental | Watermarks, MERGE, idempotent loads | planned |
 | 6 · Histórico | Slowly changing dimension type 2 | planned |
