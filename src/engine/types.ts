@@ -21,11 +21,32 @@ export interface QueryError {
   position?: number
 }
 
-export type QueryOutcome = { ok: true; result: QueryResult } | { ok: false; error: QueryError }
+/** One executed statement of a script, as shown in the command log. */
+export interface StatementLog {
+  command: string
+  rows?: number
+}
+
+export interface QueryRun {
+  /** The last statement that returned columns, or the last statement. */
+  result: QueryResult
+  log: StatementLog[]
+  /** Things the player should know, such as an open transaction being discarded. */
+  notices: string[]
+  /** Result of the verification query, run after the script inside the same transaction. */
+  verify?: QueryResult
+}
+
+export type QueryOutcome = ({ ok: true } & QueryRun) | { ok: false; error: QueryError; log: StatementLog[] }
+
+export interface RunOptions {
+  /** Query that inspects the database state after the script ran. */
+  verify?: string
+}
 
 /** Anything able to run SQL inside a throwaway transaction. */
 export interface SqlRunner {
-  run(sql: string): Promise<QueryOutcome>
+  run(sql: string, options?: RunOptions): Promise<QueryOutcome>
 }
 
 export interface Character {
@@ -51,6 +72,8 @@ export interface Lesson {
 export interface CheckRules {
   /** When true the row order must match the reference query. */
   orderMatters?: boolean
+  /** Script missions: the verification output must match this regex instead of the reference result. */
+  verifyPattern?: string
   /** When set, the result columns must be named exactly like this, in order. */
   columnNames?: string[]
 }
@@ -72,6 +95,11 @@ export interface Mission {
   hints: string[]
   xp: number
   clue: Clue
+  /**
+   * Script missions: a query run after the player's script, inside the same
+   * transaction. Grading compares its result instead of the script's output.
+   */
+  verify?: string
   boss?: boolean
   starterSql?: string
 }
