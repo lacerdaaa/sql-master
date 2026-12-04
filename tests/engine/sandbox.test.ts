@@ -58,11 +58,59 @@ describe('SandboxedRunner', () => {
     expect(next.ok).toBe(true)
   })
 
-  it('refuses transaction control', async () => {
-    const out = await runner.run('delete from t; commit')
-    expect(out.ok).toBe(false)
+  it('emulates COMMIT inside the script, then still rolls everything back', async () => {
+    const out = await runner.run('begin; delete from t where id = 1; commit; select count(*) from t')
+    expect(out.ok && out.result.rows[0]).toEqual(['1'])
+    expect(out.ok && out.log.map((l) => l.command)).toEqual(['BEGIN', 'DELETE', 'COMMIT', 'SELECT'])
     const after = await runner.run('select count(*) from t')
     expect(after.ok && after.result.rows[0]).toEqual(['2'])
+  })
+
+  it('emulates ROLLBACK and ROLLBACK TO SAVEPOINT', async () => {
+    const out = await runner.run(`
+      begin;
+      delete from t where id = 1;
+      savepoint s;
+      delete from t where id = 2;
+      rollback to savepoint s;
+      commit;
+      select id from t order by id`)
+    expect(out.ok && out.result.rows).toEqual([[2]])
+    const rolled = await runner.run('begin; delete from t; rollback; select count(*) from t')
+    expect(rolled.ok && rolled.result.rows[0]).toEqual(['2'])
+  })
+
+  it('discards a transaction left open, with a notice', async () => {
+    const out = await runner.run('begin; delete from t', { verify: 'select count(*) from t' })
+    expect(out.ok && out.verify?.rows[0]).toEqual(['2'])
+    expect(out.ok && out.notices.join(' ')).toMatch(/sem COMMIT/)
+  })
+
+  it('runs the verification query after the script, inside the same transaction', async () => {
+    const out = await runner.run("update t set amount = 1 where id = 2 returning id", {
+      verify: 'select id, amount from t order by id',
+    })
+    expect(out.ok && out.result.rows).toEqual([[2]])
+    expect(out.ok && out.verify?.rows).toEqual([
+      [1, '10.50'],
+      [2, '1.00'],
+    ])
+    expect(out.ok && out.log).toEqual([{ command: 'UPDATE', rows: 1 }])
+  })
+
+  it('stops at the failing statement and says which one it was', async () => {
+    const out = await runner.run('delete from t where id = 1; selec 1; delete from t')
+    expect(out.ok).toBe(false)
+    if (out.ok) return
+    expect(out.error.message).toMatch(/^Comando 2 de 3/)
+    expect(out.log).toEqual([{ command: 'DELETE', rows: 1 }])
+    const after = await runner.run('select count(*) from t')
+    expect(after.ok && after.result.rows[0]).toEqual(['2'])
+  })
+
+  it('refuses statements that would break the sandbox', async () => {
+    const out = await runner.run('prepare transaction x')
+    expect(out.ok).toBe(false)
   })
 
   it('refuses empty input', async () => {

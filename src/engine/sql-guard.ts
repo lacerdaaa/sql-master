@@ -1,16 +1,15 @@
 /**
- * Every player query runs inside a transaction that is always rolled back.
- * These statements would let a query escape that sandbox, so they are refused
- * before reaching the database.
+ * Every player script runs inside a transaction that is always rolled back.
+ * BEGIN, COMMIT and ROLLBACK are emulated with savepoints by the sandbox, so
+ * they are allowed. These statements would still escape or break the sandbox,
+ * so they are refused before reaching the database.
  */
 const FORBIDDEN_STATEMENTS: { pattern: RegExp; label: string }[] = [
-  { pattern: /^(begin|start\s+transaction)\b/, label: 'BEGIN' },
-  { pattern: /^(commit|end)\b/, label: 'COMMIT' },
-  { pattern: /^(rollback|abort)\b/, label: 'ROLLBACK' },
-  { pattern: /^(savepoint|release)\b/, label: 'SAVEPOINT' },
   { pattern: /^prepare\s+transaction\b/, label: 'PREPARE TRANSACTION' },
+  { pattern: /^(commit|rollback)\s+prepared\b/, label: 'COMMIT PREPARED' },
   { pattern: /^set\s+session\s+authorization\b/, label: 'SET SESSION AUTHORIZATION' },
   { pattern: /^(reset|discard)\b/, label: 'RESET' },
+  { pattern: /\bsqlmaster_/, label: 'savepoints internos do jogo' },
 ]
 
 /** Replaces comments with spaces and empties string literals and quoted identifiers. */

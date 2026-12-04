@@ -32,12 +32,18 @@ describe('findForbiddenStatement', () => {
     expect(findForbiddenStatement('select begin_date, committed from t')).toBeNull()
   })
 
-  it.each(['COMMIT', 'rollback', 'begin', 'END', 'START TRANSACTION', 'savepoint a', 'release a', 'abort'])(
-    'blocks %s',
+  it.each(['COMMIT', 'rollback', 'begin', 'END', 'START TRANSACTION', 'savepoint a', 'release a', 'rollback to a'])(
+    'allows %s, which the sandbox emulates',
     (sql) => {
-      expect(findForbiddenStatement(`select 1; ${sql}`)).not.toBeNull()
+      expect(findForbiddenStatement(`select 1; ${sql}`)).toBeNull()
     },
   )
+
+  it('blocks two-phase commit and the internal savepoints', () => {
+    expect(findForbiddenStatement('prepare transaction x')).not.toBeNull()
+    expect(findForbiddenStatement("commit prepared 'x'")).not.toBeNull()
+    expect(findForbiddenStatement('rollback to savepoint sqlmaster_user_tx')).not.toBeNull()
+  })
 
   it('blocks session-level changes that could survive the sandbox', () => {
     expect(findForbiddenStatement('reset all')).not.toBeNull()
