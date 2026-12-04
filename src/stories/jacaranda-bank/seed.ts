@@ -13,6 +13,9 @@ import { SCHEMA_SQL } from './schema'
  * - They land on six mule accounts opened at the start of the month, all
  *   operated from the same phone, which forward the money to two intermediate
  *   accounts and from there to a final account owned by a relative of the insider.
+ * - Each hop keeps a fixed cut: mules forward 95%, intermediates forward 97%.
+ * - The insider raised the PIX limit of every mule and intermediate account
+ *   minutes after it was opened.
  */
 
 export const SEED = 20261130
@@ -89,6 +92,13 @@ function novTs(day: number, minuteOfDay: number, second = 0): string {
   const extraDays = Math.floor(minuteOfDay / 1440)
   const m = minuteOfDay % 1440
   return `2026-11-${pad(day + extraDays)} ${pad(Math.floor(m / 60))}:${pad(m % 60)}:${pad(second)}`
+}
+
+/** Adds minutes to a 'YYYY-MM-DD HH:MM:SS' timestamp, keeping the same format. */
+function addMinutes(ts: string, minutes: number): string {
+  const d = new Date(`${ts.replace(' ', 'T')}Z`)
+  d.setUTCMinutes(d.getUTCMinutes() + minutes)
+  return d.toISOString().slice(0, 19).replace('T', ' ')
 }
 
 function slug(name: string): string {
@@ -418,6 +428,18 @@ export function generateWorld(seed = SEED): GeneratedWorld {
       accountKey: r.pick(regularActive).key,
       action: r.chance(0.6) ? 'view_account' : r.chance(0.85) ? 'view_statement' : 'update_limit',
       accessedAt: novTs(day, r.int(8 * 60, 18 * 60), r.int(0, 59)),
+    })
+  }
+
+  // The insider raises the PIX limit of every mule and intermediate account
+  // minutes after it is opened. A separate generator keeps earlier data stable.
+  const insiderRandom = new Random(seed + 1)
+  for (const account of [...muleAccounts, ...intermediateAccounts]) {
+    access.push({
+      employeeId: INSIDER_EMPLOYEE_ID,
+      accountKey: account.key,
+      action: 'update_limit',
+      accessedAt: addMinutes(account.openedAt, insiderRandom.int(4, 15)),
     })
   }
 
