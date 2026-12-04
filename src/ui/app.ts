@@ -145,8 +145,8 @@ export class App {
       .map((line) => {
         const c = this.story.characters.find((ch) => ch.id === line.from)
         return `<div class="line">
-          <span class="avatar" style="background:${esc(c?.color ?? '#666')}" aria-hidden="true">${esc(c?.initials ?? '?')}</span>
-          <div class="bubble"><b>${esc(c ? `${c.name} · ${c.role}` : line.from)}</b>${esc(line.text)}</div>
+          <span class="avatar" style="background:color-mix(in srgb, ${esc(c?.color ?? '#888')} 30%, var(--paper))" aria-hidden="true">${esc(c?.initials ?? '?')}</span>
+          <div class="bubble"><b>De: ${esc(c ? `${c.name} (${c.role})` : line.from)}</b>${esc(line.text)}</div>
         </div>`
       })
       .join('')
@@ -415,6 +415,7 @@ export class App {
 
     this.openModal(
       `<div class="modal-top"><small>${mission.boss ? 'Missão final concluída' : 'Missão concluída'}</small><h2>${esc(mission.title)}</h2>
+        <div class="stamp">${mission.boss ? 'Caso avança' : 'Resolvido'}</div>
         <div class="big-stars" aria-label="${p.stars} de 3 estrelas">${starRow(p.stars)}</div></div>
        <div class="modal-body">
          <div class="reward-row">${rewards}</div>
