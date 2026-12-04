@@ -119,6 +119,7 @@ button { cursor: pointer; }
 .task::before { content: ''; position: absolute; left: 16px; top: 17px; width: 12px; height: 12px; border: 1.5px solid var(--blue); border-radius: 50%; }
 .task small { color: var(--blue); font: 600 12px var(--font-mono); }
 .task p { margin: 2px 0 0; font-size: 17px; }
+.task .task-note { font-size: 14px; color: var(--blue); margin-top: 6px; }
 details.lesson { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 16px; }
 details.lesson summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 details.lesson p { margin: 0 0 10px; max-width: 75ch; }
@@ -156,6 +157,7 @@ pre { overflow-x: auto; margin: 0 0 14px; padding: 12px 14px; border-radius: var
 .feedback code { font: 13px var(--font-mono); overflow-wrap: anywhere; }
 .results { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
 .results-head { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; font: 12px var(--font-mono); color: var(--muted); border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+.results-log { padding: 8px 14px; font: 12px var(--font-mono); border-bottom: 1px dashed var(--line); overflow-wrap: anywhere; }
 .scroll { overflow: auto; max-height: 420px; }
 table { border-collapse: collapse; width: 100%; font: 14px/1.4 var(--font-mono); }
 th, td { padding: 6px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }

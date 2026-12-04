@@ -1,8 +1,8 @@
 import { closeCompletion } from '@codemirror/autocomplete'
 import type { EditorView } from '@codemirror/view'
 import { ACHIEVEMENTS } from '../engine/achievements'
-import { checkResult } from '../engine/checker'
 import { explainError } from '../engine/error-hints'
+import { expectedOf, grade, isScriptMission } from '../engine/grading'
 import {
   currentMissionId,
   findMission,
@@ -170,12 +170,18 @@ export class App {
     byId('mission-top').innerHTML = `
       <div class="mission-head">
         <h1>${esc(m.title)}</h1>
-        <div class="tags">${m.boss ? '<span class="tag boss">Missão final · sem dicas</span>' : ''}${m.concepts
+        <div class="tags">${m.boss ? '<span class="tag boss">Missão final · sem dicas</span>' : ''}${
+          isScriptMission(m) ? '<span class="tag">Script</span>' : ''
+        }${m.concepts
           .map((c) => `<span class="tag">${esc(c)}</span>`)
           .join('')}<span class="tag">${m.xp} XP</span></div>
       </div>
       <div class="briefing">${this.briefingHtml(m.briefing)}</div>
-      <div class="task"><small>Sua tarefa</small><p>${esc(m.task)}</p></div>
+      <div class="task"><small>Sua tarefa</small><p>${esc(m.task)}</p>${
+        isScriptMission(m)
+          ? '<p class="task-note">Missão de script: a correção confere como o banco ficou depois dos seus comandos. BEGIN, COMMIT e ROLLBACK funcionam normalmente, e tudo é desfeito ao final.</p>'
+          : ''
+      }</div>
       <details class="lesson" ${firstVisit ? 'open' : ''}>
         <summary>Conceito: ${esc(m.lesson.title)}</summary>
         <p>${esc(m.lesson.body)}</p>
@@ -272,12 +278,13 @@ export class App {
     this.renderActions()
     if (!this.dbReady) this.showFeedback('info', 'Aguarde', ['O Postgres ainda está carregando. A consulta roda assim que ele ficar pronto.'])
     try {
-      const outcome = await this.db.run(sql)
+      const outcome = await this.db.run(sql, { verify: this.mission.verify })
       const update = recordQuery(this.progress, outcome.ok)
       this.commit(update.progress)
       this.announce(update.events)
       if (outcome.ok) {
-        byId('results').innerHTML = renderResults(outcome.result)
+        byId('results').innerHTML = renderResults(outcome.result, outcome.log)
+        if (outcome.notices.length > 0) this.showFeedback('info', 'Atenção', outcome.notices)
       } else {
         byId('results').innerHTML = ''
         const friendly = explainError(outcome.error)
@@ -297,16 +304,18 @@ export class App {
 
   private async run(): Promise<void> {
     const outcome = await this.execute(this.sql())
-    if (outcome?.ok) byId('feedback').innerHTML = ''
+    if (outcome?.ok && outcome.notices.length === 0) byId('feedback').innerHTML = ''
   }
 
   private async expectedFor(mission: Mission): Promise<QueryResult | null> {
     const cached = this.expected.get(mission.id)
     if (cached) return cached
-    const out = await this.db.run(mission.solution)
+    const out = await this.db.run(mission.solution, { verify: mission.verify })
     if (!out.ok) return null
-    this.expected.set(mission.id, out.result)
-    return out.result
+    const expected = expectedOf(mission, out)
+    if (!expected) return null
+    this.expected.set(mission.id, expected)
+    return expected
   }
 
   private async submit(): Promise<void> {
@@ -315,13 +324,14 @@ export class App {
     const outcome = await this.execute(sql)
     if (!outcome || !outcome.ok) return
 
-    const expected = await this.expectedFor(mission)
-    if (!expected) {
+    const patternOnly = isScriptMission(mission) && mission.check.verifyPattern !== undefined
+    const expected = patternOnly ? undefined : await this.expectedFor(mission)
+    if (!patternOnly && !expected) {
       this.showFeedback('bad', 'Não consegui corrigir agora', ['Tente enviar de novo em instantes.'])
       return
     }
 
-    const verdict = checkResult(expected, outcome.result, mission.check)
+    const verdict = grade(mission, expected ?? undefined, outcome)
     if (!verdict.correct) {
       this.commit(recordWrongAnswer(this.progress, mission.id))
       const samples = [
