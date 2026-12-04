@@ -14,26 +14,26 @@ export interface EditorHandlers {
 }
 
 const theme = EditorView.theme({
-  '&': { backgroundColor: 'var(--code-bg)', color: 'var(--ink)' },
-  '.cm-content': { fontFamily: 'var(--font-mono)', padding: '12px 0', caretColor: 'var(--violet)' },
-  '.cm-gutters': { backgroundColor: 'var(--code-bg)', color: 'var(--muted)', border: 'none' },
-  '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'color-mix(in srgb, var(--violet) 7%, transparent)' },
+  '&': { backgroundColor: 'var(--paper)', color: 'var(--ink)' },
+  '.cm-content': { fontFamily: 'var(--font-mono)', padding: '12px 0', caretColor: 'var(--ink)' },
+  '.cm-gutters': { backgroundColor: 'var(--paper)', color: 'var(--muted)', border: 'none' },
+  '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--paper-2)' },
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': {
-    backgroundColor: 'color-mix(in srgb, var(--violet) 25%, transparent) !important',
+    backgroundColor: 'var(--blue-bg) !important',
   },
-  '.cm-cursor': { borderLeftColor: 'var(--violet)' },
-  '.cm-tooltip': { backgroundColor: 'var(--panel)', border: '1px solid var(--line)', color: 'var(--ink)' },
-  '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: 'var(--violet)', color: 'var(--on-accent)' },
+  '.cm-cursor': { borderLeftColor: 'var(--ink)' },
+  '.cm-tooltip': { backgroundColor: 'var(--paper)', border: '1px solid var(--line)', color: 'var(--ink)' },
+  '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: 'var(--ink)', color: 'var(--on-accent)' },
   '.cm-placeholder': { color: 'var(--muted)' },
 })
 
 const highlight = HighlightStyle.define([
-  { tag: t.keyword, color: 'var(--violet)', fontWeight: '600' },
-  { tag: [t.string, t.special(t.string)], color: 'var(--green)' },
-  { tag: [t.number, t.bool, t.null], color: 'var(--coral)' },
+  { tag: t.keyword, color: 'var(--blue)', fontWeight: '600' },
+  { tag: [t.string, t.special(t.string)], color: 'var(--mint)' },
+  { tag: [t.number, t.bool, t.null], color: 'var(--stamp)' },
   { tag: t.comment, color: 'var(--muted)', fontStyle: 'italic' },
   { tag: [t.operator, t.punctuation], color: 'var(--muted)' },
-  { tag: [t.typeName, t.standard(t.name)], color: 'var(--gold)' },
+  { tag: [t.typeName, t.standard(t.name)], color: 'var(--star)' },
 ])
 
 /** Creates the SQL editor with schema-aware autocomplete and run/submit shortcuts. */
