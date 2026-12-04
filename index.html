@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SQL Master</title>
+    <meta name="description" content="Aprenda SQL resolvendo um caso de fraude bancária, com Postgres de verdade rodando no navegador." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap"
+    />
+  </head>
+  <body>
+    <header class="band">
+      <div class="band-inner">
+        <div class="brand">
+          <span id="logo"></span>
+          <div class="brand-text">
+            <small>SQL Master</small>
+            <strong id="story-title">O Caso Jacarandá</strong>
+          </div>
+        </div>
+        <div class="status" id="db-status" role="status"><span class="dot loading"></span>Ligando o Postgres…</div>
+        <div class="rank" id="rank"></div>
+        <nav class="tools" aria-label="Ferramentas">
+          <button class="tool" type="button" data-drawer="schema" id="tool-schema">Tabelas</button>
+          <button class="tool" type="button" data-drawer="notebook" id="tool-notebook">Caderno</button>
+          <button class="tool" type="button" data-drawer="achievements" id="tool-achievements">Conquistas</button>
+        </nav>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="rail" id="rail" aria-label="Missões"></aside>
+
+      <main class="console">
+        <section id="mission-top" class="console"></section>
+
+        <section class="editor-card" aria-label="Consulta">
+          <div class="editor-host" id="editor"></div>
+          <div class="actions">
+            <button class="btn" type="button" id="btn-run">Executar <kbd>Ctrl ↵</kbd></button>
+            <button class="btn go" type="button" id="btn-submit">Enviar resposta <kbd>Ctrl ⇧ ↵</kbd></button>
+            <span class="spacer"></span>
+            <button class="btn" type="button" id="btn-hint"></button>
+          </div>
+        </section>
+
+        <section class="hints" id="hints" aria-live="polite"></section>
+        <section id="feedback" aria-live="polite"></section>
+        <section id="results"></section>
+      </main>
+    </div>
+
+    <div id="overlay"></div>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
