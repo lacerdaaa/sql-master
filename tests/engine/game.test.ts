@@ -34,6 +34,7 @@ const story: Story = {
   tagline: '',
   storyDate: '2026-11-30',
   characters: [],
+  schema: [],
   chapters: [
     { id: 'c1', number: 1, title: 'One', synopsis: '', missions: [mission('m1', 200), mission('m2', 100)], epilogue: [] },
     { id: 'c2', number: 2, title: 'Two', synopsis: '', missions: [mission('m3')], epilogue: [] },

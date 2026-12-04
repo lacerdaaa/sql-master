@@ -85,6 +85,18 @@ export interface Chapter {
   epilogue: BriefingLine[]
 }
 
+export interface ColumnDoc {
+  name: string
+  type: string
+  description: string
+}
+
+export interface TableDoc {
+  name: string
+  description: string
+  columns: ColumnDoc[]
+}
+
 export interface Story {
   id: string
   title: string
@@ -92,6 +104,8 @@ export interface Story {
   /** The in-story "today", used by briefings. */
   storyDate: string
   characters: Character[]
+  /** Documentation of the story database, shown in the schema explorer. */
+  schema: TableDoc[]
   chapters: Chapter[]
   /** SQL that creates and fills the story database. */
   seedSql: () => string
