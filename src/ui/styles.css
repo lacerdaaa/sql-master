@@ -21,6 +21,7 @@ LAYOUT: mission rail left, console centre, drawers for schema, notebook and achi
   --coral: light-dark(#d9432a, #ff7a5c);
   --coral-bg: light-dark(#fde9e4, #3a1a14);
   --gold: light-dark(#b7791f, #f2c14e);
+  --on-accent: light-dark(#ffffff, #120f1a);
   --code-bg: light-dark(#fbfaff, #15121e);
   --radius: 10px;
   --shadow: 0 1px 2px rgb(20 10 40 / 0.06), 0 8px 24px rgb(20 10 40 / 0.06);
@@ -75,9 +76,9 @@ button { cursor: pointer; }
 .mission-btn[aria-current='true'] { background: var(--panel); border-color: var(--line); box-shadow: var(--shadow); }
 .mission-btn:disabled { cursor: not-allowed; opacity: 0.5; }
 .mission-num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 600 13px var(--font-title); border: 1.5px solid var(--line); background: var(--panel); }
-.mission-btn.solved .mission-num { background: var(--green); border-color: var(--green); color: #fff; }
+.mission-btn.solved .mission-num { background: var(--green); border-color: var(--green); color: var(--on-accent); }
 .mission-btn.boss .mission-num { border-color: var(--coral); color: var(--coral); }
-.mission-btn.boss.solved .mission-num { background: var(--coral); color: #fff; }
+.mission-btn.boss.solved .mission-num { background: var(--coral); color: var(--on-accent); }
 .mission-name { font-size: 15px; line-height: 1.25; }
 .mission-name small { display: block; color: var(--muted); font-size: 13px; }
 .stars { display: inline-flex; gap: 1px; color: var(--gold); }
@@ -124,9 +125,9 @@ pre { overflow-x: auto; margin: 0 0 14px; padding: 12px 14px; border-radius: 8px
 .btn { min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
 .btn:hover:not(:disabled) { background: var(--panel-2); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn.primary { background: var(--violet); border-color: var(--violet); color: #fff; }
+.btn.primary { background: var(--violet); border-color: var(--violet); color: var(--on-accent); }
 .btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--violet); }
-.btn.go { background: var(--green); border-color: var(--green); color: #fff; }
+.btn.go { background: var(--green); border-color: var(--green); color: var(--on-accent); }
 .btn.go:hover:not(:disabled) { filter: brightness(1.08); background: var(--green); }
 .btn kbd { font: 12px var(--font-mono); opacity: 0.75; }
 .actions .spacer { flex: 1; }
