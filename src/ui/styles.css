@@ -232,3 +232,23 @@ tr:hover td { background: var(--paper-2); }
 .toast { background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: 3px 3px 0 var(--rule); padding: 10px 16px; animation: rise 0.25s ease both; font-size: 15px; }
 .toast b { color: var(--star); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Entity-relationship diagram ------------------------------------------------- */
+.erd { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); max-height: 560px; }
+.erd svg { display: block; }
+.erd-box { fill: var(--paper); stroke: var(--rule); stroke-width: 1; }
+.erd-head { fill: var(--folder); stroke: var(--rule); stroke-width: 1; }
+.erd-name { font: 600 14px var(--font-mono); fill: var(--folder-ink); }
+.erd-col { font: 13px var(--font-mono); fill: var(--ink); }
+.erd-pk { font-weight: 600; text-decoration: underline; }
+.erd-type { font: 12px var(--font-mono); fill: var(--muted); }
+.erd-tag { font: 600 10px var(--font-mono); fill: var(--blue); }
+.erd-edge { fill: none; stroke: var(--blue); stroke-width: 1.4; }
+.erd-one { fill: var(--paper); stroke: var(--blue); stroke-width: 1.4; }
+.erd-many { fill: none; stroke: var(--blue); stroke-width: 1.4; }
+.view-toggle { display: flex; gap: 6px; }
+.view-toggle button { min-height: 36px; padding: 0 12px; border: 1px solid var(--rule); background: var(--paper); border-radius: var(--radius); font-size: 14px; }
+.view-toggle button[aria-pressed='true'] { background: var(--ink); color: var(--on-accent); }
+.diagram-card { display: grid; gap: 8px; }
+.diagram-card > small { font: 600 12px var(--font-mono); color: var(--muted); }
+.drawer.wide { width: min(980px, 100vw); }
