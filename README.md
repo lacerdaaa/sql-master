@@ -4,6 +4,8 @@ Story-driven, gamified SQL practice. You play a junior data analyst at a fiction
 uncover a fraud scheme one query at a time. Every query runs on a real PostgreSQL database
 ([PGlite](https://pglite.dev)) inside your browser — no server, no install.
 
+**Play:** https://lacerdaaa.github.io/sql-master/
+
 ## Campaign: O Caso Jacarandá
 
 | Chapter | Topic | Status |
@@ -52,6 +54,9 @@ npm run dev        # local dev server
 npm test           # engine and story tests (runs real PGlite in Node)
 npm run build      # typecheck + static build in dist/
 ```
+
+Every push to `main` is tested, built and deployed to GitHub Pages by
+`.github/workflows/deploy.yml`. Pull requests run tests and the build via `ci.yml`.
 
 The build is fully static (`base: './'`), so `dist/` can be served from any static host.
 First load downloads ~16 MB of Postgres WebAssembly; browsers cache it afterwards.
