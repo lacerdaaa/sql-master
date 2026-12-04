@@ -1,8 +1,8 @@
 import { PGlite } from '@electric-sql/pglite'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { checkResult } from '../../src/engine/checker'
+import { expectedOf, grade } from '../../src/engine/grading'
 import { SandboxedRunner } from '../../src/engine/sandbox'
-import type { QueryResult } from '../../src/engine/types'
+import type { QueryResult, QueryRun } from '../../src/engine/types'
 import { JACARANDA_BANK } from '../../src/stories/jacaranda-bank'
 import { FRAUD_NIGHTS_TOTAL, generateWorld, LEGIT_IN_BAND, MULE_COUNT } from '../../src/stories/jacaranda-bank/seed'
 
@@ -38,10 +38,17 @@ describe('jacaranda bank world', () => {
   })
 
   describe.each(missions.map((m) => [m.id, m] as const))('mission %s', (_, m) => {
-    it('has a solution that runs, returns rows and passes its own check', async () => {
-      const result = await run(m.solution)
-      expect(result.rows.length).toBeGreaterThan(0)
-      expect(checkResult(result, result, m.check).correct).toBe(true)
+    const attempt = async (sql: string): Promise<QueryRun> => {
+      const out = await runner.run(sql, { verify: m.verify })
+      if (!out.ok) throw new Error(`${out.error.message}\n${sql}`)
+      return out
+    }
+
+    it('has a solution that runs, shows something and passes its own check', async () => {
+      const reference = await attempt(m.solution)
+      const expected = expectedOf(m, reference)
+      expect(expected?.rows.length).toBeGreaterThan(0)
+      expect(grade(m, expected, reference).correct).toBe(true)
     })
 
     it('reveals every hint except on boss missions', () => {
@@ -51,9 +58,14 @@ describe('jacaranda bank world', () => {
 
     it('ends its last hint with a query that passes', async () => {
       if (m.boss) return
-      const expected = await run(m.solution)
-      const fromHint = await run(m.hints[m.hints.length - 1]!)
-      expect(checkResult(expected, fromHint, m.check).correct).toBe(true)
+      const expected = expectedOf(m, await attempt(m.solution))
+      const fromHint = await attempt(m.hints[m.hints.length - 1]!)
+      expect(grade(m, expected, fromHint).correct).toBe(true)
+    })
+
+    it('does not pass with an empty-handed attempt', async () => {
+      const expected = expectedOf(m, await attempt(m.solution))
+      expect(grade(m, expected, await attempt('SELECT 1 WHERE false')).correct).toBe(false)
     })
   })
 
