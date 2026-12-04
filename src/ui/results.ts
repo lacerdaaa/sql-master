@@ -1,4 +1,4 @@
-import type { QueryResult, SqlValue } from '../engine/types'
+import type { QueryResult, SqlValue, StatementLog } from '../engine/types'
 import { esc } from './dom'
 
 const NUMERIC_TYPES = new Set([20, 21, 23, 700, 701, 1700])
@@ -14,9 +14,17 @@ export function renderRow(values: SqlValue[]): string {
   return values.map((v) => (v === null ? 'NULL' : String(v))).join(' · ')
 }
 
-export function renderResults(result: QueryResult): string {
+function renderLog(log: StatementLog[]): string {
+  if (log.length <= 1) return ''
+  const items = log.map((l) => `${l.command}${l.rows !== undefined && !['SELECT', 'BEGIN', 'COMMIT', 'ROLLBACK'].includes(l.command) ? ` ${l.rows}` : ''}`)
+  return `<div class="results-log">${esc(items.join(' · '))}</div>`
+}
+
+export function renderResults(result: QueryResult, log: StatementLog[] = []): string {
   if (result.columns.length === 0) {
-    return `<div class="results"><div class="empty">Comando ${esc(result.command)} executado. Ele não devolve linhas, e foi desfeito em seguida.</div></div>`
+    return `<div class="results">${renderLog(log)}<div class="empty">Comando ${esc(result.command)} executado${
+      log.length > 0 && log[log.length - 1]!.rows ? `, ${log[log.length - 1]!.rows} linha(s) afetada(s)` : ''
+    }. Tudo é desfeito ao final, então pode testar à vontade.</div></div>`
   }
   const numeric = result.columns.map((c) => NUMERIC_TYPES.has(c.dataTypeId))
   const shown = result.rows.slice(0, MAX_ROWS)
@@ -29,5 +37,5 @@ export function renderResults(result: QueryResult): string {
           <thead><tr>${result.columns.map((c) => `<th scope="col">${esc(c.name)}</th>`).join('')}</tr></thead>
           <tbody>${shown.map((row) => `<tr>${row.map((v, i) => cell(v, numeric[i]!)).join('')}</tr>`).join('')}</tbody>
         </table></div>`
-  return `<div class="results"><div class="results-head">${head}</div>${body}</div>`
+  return `<div class="results">${renderLog(log)}<div class="results-head">${head}</div>${body}</div>`
 }
