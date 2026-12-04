@@ -66,7 +66,7 @@ export class WorkerDatabase implements SqlRunner {
         this.restart()
       }, QUERY_TIMEOUT_MS)
       this.pending.set(id, { resolve, timer })
-      this.send({ type: 'run', id, sql, verify: options.verify })
+      this.send({ type: 'run', id, sql, options })
     })
   }
 

@@ -1,6 +1,6 @@
-import type { QueryOutcome } from '../engine/types'
+import type { QueryOutcome, RunOptions } from '../engine/types'
 
-export type WorkerRequest = { type: 'init'; storyId: string } | { type: 'run'; id: number; sql: string; verify?: string }
+export type WorkerRequest = { type: 'init'; storyId: string } | { type: 'run'; id: number; sql: string; options: RunOptions }
 
 export type WorkerResponse =
   | { type: 'ready'; seedMs: number }
