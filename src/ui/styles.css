@@ -69,6 +69,12 @@ button { cursor: pointer; }
 
 /* Index cards --------------------------------------------------------------- */
 .rail { position: sticky; top: 16px; display: grid; gap: 12px; }
+.chapter { display: grid; gap: 8px; }
+.chapter > summary { list-style: none; cursor: pointer; min-height: 44px; padding-right: 28px; position: relative; }
+.chapter > summary::-webkit-details-marker { display: none; }
+.chapter > summary::after { content: '+'; position: absolute; right: 6px; bottom: 4px; font: 400 20px var(--font-mono); color: var(--muted); }
+.chapter[open] > summary::after { content: '−'; }
+.chapter[open] > .missions { margin-top: 8px; }
 .chapter-head small { font: 500 12px var(--font-mono); color: var(--muted); }
 .chapter-head h2 { margin: 2px 0 0; font: 400 24px/1.15 var(--font-title); }
 .missions { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

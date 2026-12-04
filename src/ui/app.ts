@@ -132,8 +132,15 @@ export class App {
             </button></li>`
           })
           .join('')
-        return `<div class="chapter-head"><small>Capítulo ${chapter.number}</small><h2>${esc(chapter.title)}</h2></div>
-          <ol class="missions">${items}</ol>`
+        const current = chapter.missions.some((m) => m.id === this.missionId)
+        const solved = chapter.missions.filter((m) => missionProgress(this.progress, m.id).solved).length
+        const stars = chapter.missions.reduce((sum, m) => sum + missionProgress(this.progress, m.id).stars, 0)
+        return `<details class="chapter" ${current ? 'open' : ''}>
+          <summary class="chapter-head"><small>Capítulo ${chapter.number} · ${solved}/${chapter.missions.length}${
+            stars ? ` · ${stars}★` : ''
+          }</small><h2>${esc(chapter.title)}</h2></summary>
+          <ol class="missions">${items}</ol>
+        </details>`
       })
       .join('')
     const upcoming = this.story.upcoming
